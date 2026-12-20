@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
-  "_README": "Electrochemical workstation method library — Instrumentation spec §18, in the §34 five-layer shape. Aliases include the technique names printed in OrigaLys OrigaMaster (from the OrigaFlex catalogue) so a student searching the term on the lab instrument's screen finds the right page. DRAFT — review before treating as teaching material. No instrument specifications appear here.",
+  "_README": "Electrochemical workstation method library — Instrumentation spec §18, in the §34 five-layer shape. Aliases include the technique names printed in OrigaLys OrigaMaster (from the OrigaFlex catalogue) so a student searching the term on the lab instrument's screen finds the right page. No instrument specifications appear here.",
   "items": [
     {
       "id": "method.ocp",
       "module": "echem",
-      "_draft": true,
       "name": "Open-circuit potential (OCP)",
       "aliases": [
         "OCP",
@@ -16,6 +15,47 @@
         "Open Circuit Potential (OCP)"
       ],
       "summary": "No current is imposed; the working electrode's potential against the reference is recorded over time. Normally the first measurement of any session.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What is recorded: potential while nothing flows",
+          "caption": "No current is applied; the potential is simply logged until it stops moving. Decide the stability criterion before the run (a drift rate, not a fixed time) — over a short window, slow drift and true equilibrium look the same.",
+          "alt": "Potential against time: a curve that falls quickly at first and then levels off.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 60
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Open-circuit potential",
+              "model": "expr",
+              "y": "E0 + 0.05*exp(-x/6)",
+              "vars": {
+                "E0": 0.3
+              },
+              "n": 300,
+              "tone": "accent"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 40,
+              "x2": 60,
+              "text": "steady",
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "An exponential relaxation towards a steady value; time scale illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "nothing",
         "measures": "potential",
@@ -90,7 +130,6 @@
     {
       "id": "method.cv",
       "module": "echem",
-      "_draft": true,
       "name": "Cyclic voltammetry (CV)",
       "aliases": [
         "CV",
@@ -102,6 +141,148 @@
         "Gal. Cyclic Voltammetry"
       ],
       "summary": "The potential is swept back and forth between limits while the current is recorded. The most widely used and most widely over-interpreted electrochemical technique.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "The potential is swept linearly between two limits and back, at the scan rate v (the slope of each leg), for as many cycles as requested.",
+          "alt": "Potential against time: a triangular wave rising from minus 0.2 to 0.8 volts and back, twice.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 2,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "V",
+            "min": -0.3,
+            "max": 0.95,
+            "ticks": [
+              -0.2,
+              0.3,
+              0.8
+            ]
+          },
+          "series": [
+            {
+              "label": "Applied potential",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  -0.2
+                ],
+                [
+                  0.5,
+                  0.8
+                ],
+                [
+                  1,
+                  -0.2
+                ],
+                [
+                  1.5,
+                  0.8
+                ],
+                [
+                  2,
+                  -0.2
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0.25,
+              "y": 0.3,
+              "text": "slope = v",
+              "dx": 12,
+              "dy": 16,
+              "anchor": "start"
+            }
+          ],
+          "assumptions": [
+            "A triangular sweep between −0.2 and 0.8 V; two cycles."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "Current plotted against potential closes into a loop. A rectangular envelope is capacitive charging (it scales with v); peaks are faradaic reactions (they scale with v or √v). Anodic current is positive here — much of the battery literature uses the opposite sign, so check the axis before comparing.",
+          "alt": "A cyclic voltammogram: a rectangular capacitive envelope with an oxidation peak on the upper branch near 0.37 V and a reduction peak on the lower branch near 0.23 V.",
+          "x": {
+            "label": "Potential",
+            "unit": "V vs ref.",
+            "min": -0.25,
+            "max": 0.85,
+            "ticks": [
+              -0.2,
+              0,
+              0.2,
+              0.4,
+              0.6,
+              0.8
+            ]
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "param",
+              "x": "E",
+              "y": "0.25*s + ip",
+              "t": [
+                0,
+                1
+              ],
+              "vars": {
+                "Elo": -0.2,
+                "Ehi": 0.8
+              },
+              "let": {
+                "E": "Elo + (Ehi - Elo)*(1 - abs(2*t - 1))",
+                "s": "sin(2*PI*t)/sqrt(sin(2*PI*t)^2 + 0.01)",
+                "ip": "0.55*exp(-((E - 0.37)/0.08)^2)*(1 + s)/2 - 0.55*exp(-((E - 0.23)/0.08)^2)*(1 - s)/2"
+              },
+              "n": 900,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0.37,
+              "y": 0.8,
+              "text": "oxidation",
+              "dx": 16,
+              "dy": -4
+            },
+            {
+              "x": 0.23,
+              "y": -0.8,
+              "text": "reduction",
+              "dx": -16,
+              "dy": 8
+            },
+            {
+              "x": -0.1,
+              "y": 0.25,
+              "text": "capacitive",
+              "dx": 8,
+              "dy": -16
+            }
+          ],
+          "assumptions": [
+            "A capacitive loop with one reversible redox couple; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "potential",
         "measures": "current",
@@ -202,7 +383,6 @@
     {
       "id": "method.lsv",
       "module": "echem",
-      "_draft": true,
       "name": "Linear sweep voltammetry (LSV)",
       "aliases": [
         "LSV",
@@ -212,6 +392,92 @@
         "Pot. Linear Voltammetry"
       ],
       "summary": "The potential is swept once in a single direction. Useful where the return sweep would complicate rather than clarify.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "One linear sweep, in one direction, at a constant scan rate — with a stretch of baseline before the region of interest, because an onset cannot be identified without one.",
+          "alt": "Potential against time: a single straight ramp upward.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 1,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Applied potential",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "A single linear ramp."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "A flat baseline, then a rising current where a reaction begins. Where you call the 'onset' depends on the criterion — a current threshold, a tangent, a deviation from baseline — so state it, and correct for iR first.",
+          "alt": "Current against potential: flat at first, then rising steeply and exponentially.",
+          "x": {
+            "label": "Potential",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "0.02 + 0.03*x + 0.002*exp((x - 0.45)/0.1)",
+              "n": 400,
+              "tone": "accent"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 0,
+              "x2": 0.45,
+              "text": "baseline",
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0.8,
+              "y": 0.091,
+              "text": "onset region",
+              "dx": -14,
+              "dy": -24
+            }
+          ],
+          "assumptions": [
+            "A small capacitive baseline plus an exponentially rising faradaic current; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "potential",
         "measures": "current",
@@ -288,7 +554,6 @@
     {
       "id": "method.ca",
       "module": "echem",
-      "_draft": true,
       "name": "Chronoamperometry (CA)",
       "aliases": [
         "CA",
@@ -298,6 +563,104 @@
         "Chrono Amperometry (CA)"
       ],
       "summary": "The potential is stepped and the resulting current decay is recorded against time.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "The potential steps from a starting value to a new one and is held there. The step is defined by both ends, so report the starting potential too.",
+          "alt": "Potential against time: flat, then a sudden step up at time t nought, then flat again.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u.",
+            "min": -0.1,
+            "max": 1.2
+          },
+          "series": [
+            {
+              "label": "Applied potential",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0.1
+                ],
+                [
+                  2,
+                  0.1
+                ],
+                [
+                  2.001,
+                  1.0
+                ],
+                [
+                  10,
+                  1.0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 2,
+              "y": 0.55,
+              "text": "step",
+              "dx": 12,
+              "dy": 0
+            }
+          ],
+          "assumptions": [
+            "An ideal potential step."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "A sharp spike as the double layer charges, then a slower decay. For a reaction limited by diffusion to a flat electrode, current falls as t^(−1/2) (the Cottrell equation) — plot i against t^(−1/2) to check for a straight line before using it.",
+          "alt": "Current against time after the step: a tall spike at the step, then a long decaying tail.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "step(x - 2)*(0.6/sqrt(abs(x - 1.98) + 0.000001) + 3*exp(-(x - 2)/0.05))",
+              "n": 1200,
+              "from": 0,
+              "to": 10,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 6,
+              "y": 0.302,
+              "text": "diffusion-limited decay",
+              "dx": 0,
+              "dy": -26
+            }
+          ],
+          "assumptions": [
+            "A capacitive spike plus a Cottrell-type t^(−1/2) decay; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "potential",
         "measures": "current",
@@ -379,7 +742,6 @@
     {
       "id": "method.cp",
       "module": "echem",
-      "_draft": true,
       "name": "Chronopotentiometry (CP)",
       "aliases": [
         "CP",
@@ -389,6 +751,103 @@
         "Chrono Potentiometry (CP)"
       ],
       "summary": "The current is stepped and the potential response is recorded. The mirror image of chronoamperometry.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "A constant current is switched on and held.",
+          "alt": "Current against time: zero, then a step up to a constant value.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u.",
+            "min": -0.1,
+            "max": 1.2
+          },
+          "series": [
+            {
+              "label": "Applied current",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1.001,
+                  1.0
+                ],
+                [
+                  10,
+                  1.0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "An ideal current step."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "The potential jumps at once by iR, rises slowly while the reacting species is supplied, and then shoots up when the surface runs out of it — the transition time. Sample fast enough to see the jump, or it is folded into everything after it.",
+          "alt": "Potential against time after a current step: an instant jump, a slow rise, then a sharp rise near the end.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "step(x - 1)*(0.25 + 0.04*(x - 1) + 0.03*exp((x - 8.6)/0.35))",
+              "n": 900,
+              "from": 0,
+              "to": 10,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 1.05,
+              "y": 0.25,
+              "text": "iR jump",
+              "dx": 14,
+              "dy": 22,
+              "anchor": "start"
+            },
+            {
+              "x": 9.2,
+              "y": 0.6,
+              "text": "transition time",
+              "dx": -12,
+              "dy": -8
+            }
+          ],
+          "assumptions": [
+            "An ohmic jump, a slow polarisation and a Sand-type transition; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current",
         "measures": "potential",
@@ -466,7 +925,6 @@
     {
       "id": "method.gcd_ec",
       "module": "echem",
-      "_draft": true,
       "name": "Galvanostatic charge–discharge on a workstation",
       "aliases": [
         "GCD",
@@ -477,6 +935,151 @@
         "Gal. Charge and Discharge Cycle"
       ],
       "summary": "Constant-current cycling run on the workstation rather than a cycler — appropriate for small currents, few cycles, or when a reference electrode is needed.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "A constant current, reversed each time the potential reaches a limit — so the time each half takes is what is measured, not set.",
+          "alt": "Current against time: a square wave alternating between plus I and minus I.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 4,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u.",
+            "min": -1.3,
+            "max": 1.3
+          },
+          "series": [
+            {
+              "label": "Applied current",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  1.001,
+                  -1
+                ],
+                [
+                  2,
+                  -1
+                ],
+                [
+                  2.001,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  3.001,
+                  -1
+                ],
+                [
+                  4,
+                  -1
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 0,
+              "tone": "muted"
+            }
+          ],
+          "assumptions": [
+            "A symmetric current reversal; equal charge and discharge times are drawn, which is the ideal case."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "For a capacitor the potential changes linearly with time: straight legs, a triangle. The vertical step at each reversal is the IR drop. Curvature in the legs means the charge stored is not proportional to potential — a battery-like contribution — and then a single capacitance does not describe the electrode.",
+          "alt": "Potential against time: a triangular wave with a small vertical drop at each reversal.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 4,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.001,
+                  0.03
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  1.001,
+                  0.94
+                ],
+                [
+                  1.97,
+                  0
+                ],
+                [
+                  1.971,
+                  0.03
+                ],
+                [
+                  2.97,
+                  1
+                ],
+                [
+                  2.971,
+                  0.94
+                ],
+                [
+                  3.94,
+                  0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 1,
+              "y": 0.97,
+              "text": "IR drop",
+              "dx": 14,
+              "dy": -2
+            }
+          ],
+          "assumptions": [
+            "Ideal capacitive charge and discharge with a series resistance; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current",
         "measures": "potential",
@@ -569,7 +1172,6 @@
     {
       "id": "method.eis",
       "module": "echem",
-      "_draft": true,
       "name": "Electrochemical impedance spectroscopy (EIS)",
       "aliases": [
         "EIS",
@@ -581,6 +1183,144 @@
         "Fixed Frequency EIS"
       ],
       "summary": "A small alternating signal is applied across a range of frequencies and the complex impedance measured, separating processes by their characteristic timescales.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "A small sinusoidal perturbation — a few millivolts — on top of a steady bias, repeated at frequency after frequency. Small, so that the response stays linear: halve the amplitude and the measured impedance should not change.",
+          "alt": "Potential against time: a small sine wave riding on a constant DC level.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 1,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.2
+          },
+          "series": [
+            {
+              "label": "Applied potential",
+              "model": "expr",
+              "y": "Edc + a*sin(2*PI*4*x)",
+              "vars": {
+                "Edc": 0.7,
+                "a": 0.08
+              },
+              "n": 400,
+              "tone": "accent"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 0.7,
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0.05,
+              "y": 0.7,
+              "text": "DC bias",
+              "dx": 8,
+              "dy": 40,
+              "anchor": "start"
+            }
+          ],
+          "assumptions": [
+            "A DC bias plus a small sinusoid; amplitude exaggerated for visibility."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back: a Nyquist plot",
+          "caption": "Each frequency gives one point. High frequency is at the left: the intercept is the series resistance; the arc is an interfacial resistance in parallel with a capacitance; the 45° tail at low frequency is consistent with diffusion. Draw it on equally scaled axes, or the arc and the angle mean nothing.",
+          "alt": "A Nyquist plot on equal axes: the curve starts on the real axis at 5 ohms, makes a semicircle about 20 ohms wide, then turns into a straight 45 degree tail at low frequency.",
+          "x": {
+            "label": "Z′",
+            "unit": "Ω",
+            "min": 0,
+            "max": 70,
+            "ticks": [
+              0,
+              20,
+              40,
+              60
+            ]
+          },
+          "y": {
+            "label": "−Z″",
+            "unit": "Ω",
+            "min": 0,
+            "max": 39,
+            "ticks": [
+              0,
+              20
+            ]
+          },
+          "series": [
+            {
+              "label": "Randles cell with diffusion",
+              "model": "param",
+              "x": "Rs + yr/e2",
+              "y": "yi/e2",
+              "t": [
+                -1.5,
+                5
+              ],
+              "vars": {
+                "Rs": 5,
+                "Rct": 20,
+                "Cdl": 2e-05,
+                "sig": 15
+              },
+              "let": {
+                "w": "2*PI*10^t",
+                "zr": "Rct + sig/sqrt(w)",
+                "zi": "-sig/sqrt(w)",
+                "d": "zr^2 + zi^2",
+                "yr": "zr/d",
+                "yi": "w*Cdl - zi/d",
+                "e2": "yr^2 + yi^2"
+              },
+              "n": 600,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 5,
+              "y": 0,
+              "text": "R_s",
+              "dx": -10,
+              "dy": -12,
+              "anchor": "end"
+            },
+            {
+              "x": 15,
+              "y": 10,
+              "text": "arc: R_ct with C",
+              "dx": 0,
+              "dy": -30
+            },
+            {
+              "x": 50,
+              "y": 22,
+              "text": "45°: diffusion",
+              "dx": -14,
+              "dy": -8
+            }
+          ],
+          "assumptions": [
+            "A Randles circuit — R_s = 5 Ω, R_ct = 20 Ω, C = 20 µF — with a semi-infinite Warburg element (σ = 15 Ω·s^−½), on equally scaled axes."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "a small AC potential (PEIS) or AC current (GEIS) about a DC level",
         "measures": "complex impedance — magnitude and phase",
@@ -677,7 +1417,6 @@
     {
       "id": "method.polarization",
       "module": "echem",
-      "_draft": true,
       "name": "Polarisation curves",
       "aliases": [
         "polarization",
@@ -688,6 +1427,59 @@
         "Polarization for corrosion (Tafel)"
       ],
       "summary": "Current measured as the potential is moved away from equilibrium, mapping how the system responds to an imposed driving force.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "Swept slowly across the open-circuit potential, the current changes sign there. On a logarithmic current axis the two branches become straight-ish lines meeting in a sharp dip at the open-circuit potential — the starting point for Tafel analysis. The dip is a mathematical feature of |i|, not a second process.",
+          "alt": "Log of the magnitude of current against potential: a V shape with a sharp minimum at the open-circuit potential and roughly straight branches on either side.",
+          "x": {
+            "label": "Potential relative to open circuit",
+            "unit": "mV",
+            "min": -150,
+            "max": 150,
+            "ticks": [
+              -150,
+              -75,
+              0,
+              75,
+              150
+            ]
+          },
+          "y": {
+            "label": "log₁₀ |i|",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "log10(abs(exp(0.5*x/25.7) - exp(-0.5*x/25.7)) + 0.0001)",
+              "n": 1201,
+              "tone": "accent"
+            }
+          ],
+          "marks": [
+            {
+              "x": 0,
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0,
+              "y": -4,
+              "text": "open circuit",
+              "dx": 14,
+              "dy": -4
+            }
+          ],
+          "assumptions": [
+            "Butler–Volmer kinetics with α = 0.5 at 25 °C and no mass-transport limit; current in arbitrary units."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "potential (or current, for galvanostatic polarisation)",
         "measures": "the other",
@@ -766,7 +1558,6 @@
     {
       "id": "method.tafel",
       "module": "echem",
-      "_draft": true,
       "name": "Tafel analysis",
       "aliases": [
         "Tafel",
@@ -776,6 +1567,77 @@
         "Polarization for corrosion (Tafel)"
       ],
       "summary": "A conceptual treatment of the linear region of overpotential against log current, used to extract kinetic descriptors — and very easy to misapply.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "Where a Tafel line may be fitted",
+          "caption": "Plotted as overpotential against log current, kinetics give a straight line only in a middle region: near zero overpotential the reverse reaction bends it, and at high current mass transport and iR bend it the other way. The fitting range decides the slope — choose it from the data, and report it.",
+          "alt": "Overpotential against log current: a curve that is bent at low current, straight in the middle, and bends upward again at high current, with the straight middle region shaded and a dashed line fitted to it.",
+          "x": {
+            "label": "log₁₀ |i|",
+            "unit": "a.u.",
+            "min": -2,
+            "max": 3.1,
+            "ticks": false
+          },
+          "y": {
+            "label": "Overpotential η",
+            "unit": "mV",
+            "min": 0,
+            "max": 450,
+            "ticks": [
+              0,
+              100,
+              200,
+              300,
+              400
+            ]
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "param",
+              "x": "log10(ik*ilim/(ik + ilim))",
+              "y": "eta",
+              "t": [
+                2,
+                430
+              ],
+              "vars": {
+                "ilim": 1000
+              },
+              "let": {
+                "eta": "t",
+                "ik": "exp(eta/51.4) - exp(-eta/51.4)"
+              },
+              "n": 600,
+              "tone": "accent"
+            },
+            {
+              "label": "Tafel line",
+              "model": "expr",
+              "y": "118.4*x",
+              "n": 40,
+              "from": 0.1,
+              "to": 2.6,
+              "tone": "warn",
+              "dash": true
+            }
+          ],
+          "bands": [
+            {
+              "x1": 0.5,
+              "x2": 2.0,
+              "text": "linear: fit here",
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Butler–Volmer kinetics (α = 0.5, 25 °C) with a limiting current; slope 118 mV per decade drawn dashed."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "potential or current",
         "measures": "the other",
@@ -855,7 +1717,6 @@
     {
       "id": "method.ir_compensation",
       "module": "echem",
-      "_draft": true,
       "name": "iR compensation",
       "aliases": [
         "iR compensation",
@@ -865,6 +1726,82 @@
         "HFR (High Frequency Resistance)"
       ],
       "summary": "Correcting for the potential dropped across the electrolyte between working and reference electrodes, rather than at the interface.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "Uncorrected and corrected",
+          "caption": "Uncompensated resistance shifts every point by i·R_u, so peaks move apart and slopes tilt — and the error grows with current. Correcting needs a measured R_u (for example from the high-frequency intercept of an impedance spectrum); over-correcting can make the potentiostat oscillate.",
+          "alt": "Two voltammograms: the corrected one with peaks close together, and the uncorrected one with its oxidation peak shifted to higher potential and its reduction peak to lower potential.",
+          "x": {
+            "label": "Potential",
+            "unit": "V vs ref.",
+            "min": -0.25,
+            "max": 0.85,
+            "ticks": [
+              -0.2,
+              0,
+              0.2,
+              0.4,
+              0.6,
+              0.8
+            ]
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Corrected",
+              "model": "param",
+              "x": "E",
+              "y": "I",
+              "t": [
+                0,
+                1
+              ],
+              "vars": {
+                "Elo": -0.2,
+                "Ehi": 0.8
+              },
+              "let": {
+                "E": "Elo + (Ehi - Elo)*(1 - abs(2*t - 1))",
+                "s": "sin(2*PI*t)/sqrt(sin(2*PI*t)^2 + 0.01)",
+                "ip": "0.55*exp(-((E - 0.37)/0.08)^2)*(1 + s)/2 - 0.55*exp(-((E - 0.23)/0.08)^2)*(1 - s)/2",
+                "I": "0.25*s + ip"
+              },
+              "n": 900,
+              "tone": "accent"
+            },
+            {
+              "label": "Uncorrected (i·R_u included)",
+              "model": "param",
+              "x": "E + 0.12*I",
+              "y": "I",
+              "t": [
+                0,
+                1
+              ],
+              "vars": {
+                "Elo": -0.2,
+                "Ehi": 0.8
+              },
+              "let": {
+                "E": "Elo + (Ehi - Elo)*(1 - abs(2*t - 1))",
+                "s": "sin(2*PI*t)/sqrt(sin(2*PI*t)^2 + 0.01)",
+                "ip": "0.55*exp(-((E - 0.37)/0.08)^2)*(1 + s)/2 - 0.55*exp(-((E - 0.23)/0.08)^2)*(1 - s)/2",
+                "I": "0.25*s + ip"
+              },
+              "n": 900,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "One redox couple on a capacitive loop; the uncorrected trace adds an ohmic shift of 0.12 V per unit current."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "a correction proportional to the measured current",
         "measures": "the uncompensated resistance, and the corrected response",
@@ -943,7 +1880,6 @@
     {
       "id": "method.eis_fitting",
       "module": "echem",
-      "_draft": true,
       "name": "Equivalent-circuit fitting",
       "aliases": [
         "EIS fitting",
@@ -951,6 +1887,97 @@
         "circuit model"
       ],
       "summary": "Fitting an impedance spectrum to a circuit model. Powerful, routinely over-trusted, and the place where most impedance work goes wrong.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "A good fit is not a proof",
+          "caption": "The fitted curve running through the measured points says the circuit CAN describe the spectrum — not that it is the right circuit. Other circuits can fit equally well; the choice has to be justified physically before fitting, and the parameter uncertainties reported.",
+          "alt": "A Nyquist plot with measured points as dots and a fitted curve passing through them.",
+          "x": {
+            "label": "Z′",
+            "unit": "Ω",
+            "min": 0,
+            "max": 70,
+            "ticks": [
+              0,
+              20,
+              40,
+              60
+            ]
+          },
+          "y": {
+            "label": "−Z″",
+            "unit": "Ω",
+            "min": 0,
+            "max": 39,
+            "ticks": [
+              0,
+              20
+            ]
+          },
+          "series": [
+            {
+              "label": "Fitted",
+              "model": "param",
+              "x": "Rs + yr/e2",
+              "y": "yi/e2",
+              "t": [
+                -1.5,
+                5
+              ],
+              "vars": {
+                "Rs": 5,
+                "Rct": 20,
+                "Cdl": 2e-05,
+                "sig": 15
+              },
+              "let": {
+                "w": "2*PI*10^t",
+                "zr": "Rct + sig/sqrt(w)",
+                "zi": "-sig/sqrt(w)",
+                "d": "zr^2 + zi^2",
+                "yr": "zr/d",
+                "yi": "w*Cdl - zi/d",
+                "e2": "yr^2 + yi^2"
+              },
+              "n": 600,
+              "tone": "accent"
+            },
+            {
+              "label": "Measured",
+              "model": "param",
+              "x": "Rs + yr/e2",
+              "y": "yi/e2",
+              "t": [
+                -1.4,
+                4.6
+              ],
+              "vars": {
+                "Rs": 5.3,
+                "Rct": 19.2,
+                "Cdl": 2.2e-05,
+                "sig": 15.6
+              },
+              "let": {
+                "w": "2*PI*10^t",
+                "zr": "Rct + sig/sqrt(w)",
+                "zi": "-sig/sqrt(w)",
+                "d": "zr^2 + zi^2",
+                "yr": "zr/d",
+                "yi": "w*Cdl - zi/d",
+                "e2": "yr^2 + yi^2"
+              },
+              "n": 22,
+              "tone": "warn",
+              "dots": true
+            }
+          ],
+          "assumptions": [
+            "Both curves from a Randles circuit with a Warburg element; the 'measured' points use slightly different parameters. Illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "nothing",
         "measures": "derived from an impedance spectrum",

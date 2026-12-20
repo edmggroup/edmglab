@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Glossary — Roadmap P12. Weighted towards the terms this group actually trips over, not towards completeness. Where a term is routinely used to mean two different things, the entry says so and names both, because that ambiguity is the reason the term needs an entry at all. DRAFT — pending review by the research group.",
+  "_README": "Glossary — Roadmap P12. Weighted towards the terms this group actually trips over, not towards completeness. Where a term is routinely used to mean two different things, the entry says so and names both, because that ambiguity is the reason the term needs an entry at all.",
 
   "items": [
     { "id": "glossary.active_mass", "term": "Active mass",

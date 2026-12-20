@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Storage chemistry — Roadmap P8. The mechanism layer: what physically happens when an electrode stores charge, how each mechanism shows itself in CV and GCD, and — the field the health check enforces — how to tell it from its neighbours. No mechanism record may claim a signature that proves it. DRAFT — pending review by the research group.",
+  "_README": "Storage chemistry — Roadmap P8. The mechanism layer: what physically happens when an electrode stores charge, how each mechanism shows itself in CV and GCD, and — the field the health check enforces — how to tell it from its neighbours. No mechanism record may claim a signature that proves it.",
   "preamble": "Mechanisms are not categories with hard edges. They are points on one continuum, and the quantity that orders them is the DIFFERENTIAL CAPACITANCE dQ/dV — how much charge the electrode takes for each additional volt. Flat dQ/dV gives a rectangular voltammogram and a straight discharge line; peaked dQ/dV gives a peaked voltammogram and a plateau. Everything else on this page follows from where a material sits on that continuum, and the interactive model lets you move along it.",
   "items": [
     {

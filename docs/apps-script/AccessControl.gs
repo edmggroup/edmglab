@@ -66,6 +66,14 @@ var AUDIT_COLUMNS = ['When', 'Action', 'Result', 'Subject', 'By', 'Detail'];
 
 function doGet(e) {
   try {
+    /* An approval or decline link from an email, if Accounts.gs is installed.
+       It answers with a small HTML page rather than JSON, because a person is
+       reading it on a phone. See handleApprovalLink() in Accounts.gs — the
+       token is single-use, expiring, and grants exactly one decision on
+       exactly one account. */
+    var p = (e && e.parameter) || {};
+    if (p.t && typeof handleApprovalLink === 'function') return handleApprovalLink(p);
+
     var cfg = readConfig();
     // Never emit the admin key, and never emit anything not meant for a client.
     return json({
@@ -91,10 +99,32 @@ function doPost(e) {
     body = JSON.parse(raw || '{}');
     action = String(body.action || '(none)');
 
+    /* ── Account actions, if Accounts.gs is installed alongside this file ──
+       Registering and resetting a forgotten PIN are done BY the person who
+       does not yet have access, so they cannot be behind the admin key — that
+       is the entire point of them. They are rate-limited, validated and
+       audited in Accounts.gs instead. Everything that decides WHO IS IN THE
+       GROUP stays behind the key, below. */
+    if (typeof isPublicAccountAction === 'function' && isPublicAccountAction(action)) {
+      var pub = handlePublicAccount(action, body);
+      if (pub && pub.ok === false) audit(action, 'REFUSED', body.email || '', '', pub.error || '');
+      return json(pub);
+    }
+
     if (!checkKey(body.adminKey)) {
       audit(action, 'REFUSED', '', body.by, 'admin key did not match');
       // Deliberately vague, and deliberately not fast — see checkKey.
       return json({ ok: false, error: 'Not authorised.' });
+    }
+
+    /* Admin-only account actions: approve, deny, suspend, remove, force a
+       reset. The key has been checked by this point. These change the Accounts
+       sheet rather than the config, so they return here instead of falling
+       through to writeConfig. */
+    if (typeof isAdminAccountAction === 'function' && isAdminAccountAction(action)) {
+      var res = handleAdminAccount(action, body);
+      audit(action, res && res.ok === false ? 'REFUSED' : 'OK', body.email || '', body.by, res && res.error || '');
+      return json(res);
     }
 
     var cfg = readConfig();
@@ -147,10 +177,11 @@ function apply(cfg, action, body) {
   switch (action) {
     case 'setGate':
       cfg.enabled = body.enabled === true;
-      if (body.mode === 'shared' || body.mode === 'users') cfg.mode = body.mode;
+      if (body.mode === 'shared' || body.mode === 'users' || body.mode === 'accounts') cfg.mode = body.mode;
       if (typeof body.message === 'string') cfg.message = body.message.slice(0, 300);
       if (typeof body.hint === 'string') cfg.hint = body.hint.slice(0, 200);
       if (body.rememberDays != null) cfg.rememberDays = clampInt(body.rememberDays, 0, 365);
+      if (body.selfRegister != null) cfg.selfRegister = body.selfRegister === true;
       return cfg;
 
     case 'setSharedPin':
@@ -226,6 +257,11 @@ function defaultConfig() {
     message: 'Enter the lab access PIN to continue.',
     hint: '',
     rememberDays: 14,
+    /* Accounts mode only: may a stranger ask to join, or does the admin add
+       everyone by hand? On by default because the request still has to be
+       approved before it does anything, and an unanswered request costs one
+       email. Turn it off with setGate if the inbox becomes a problem. */
+    selfRegister: true,
     pin: null,
     users: []
   };
@@ -250,10 +286,11 @@ function normalise(c) {
   var out = {
     schemaVersion: 1,
     enabled: c.enabled === true,
-    mode: c.mode === 'users' ? 'users' : 'shared',
+    mode: (c.mode === 'users' || c.mode === 'accounts') ? c.mode : 'shared',
     message: String(c.message == null ? d.message : c.message).slice(0, 300),
     hint: String(c.hint == null ? '' : c.hint).slice(0, 200),
     rememberDays: clampInt(c.rememberDays == null ? d.rememberDays : c.rememberDays, 0, 365),
+    selfRegister: c.selfRegister === false ? false : true,
     pin: c.pin ? credential(c.pin) : null,
     users: [],
     updated: c.updated || null
@@ -275,27 +312,50 @@ function normalise(c) {
   return out;
 }
 
-/** What the browser is allowed to see. Today that is everything in the config
- *  — it holds no secrets, only salts and derived hashes — but routing it
- *  through one function means a future field that IS sensitive has one obvious
- *  place to be withheld, rather than leaking because somebody returned cfg. */
+/**
+ * What the browser is allowed to see.
+ *
+ * THE POINT OF THIS FUNCTION, now that there is something to withhold.
+ *
+ * In 'shared' and 'users' mode the browser does the checking, so it must be
+ * given the salts and hashes — and a four-digit PIN whose hash is published is
+ * recoverable by anyone who cares. That was the honest cost of having no
+ * server in the login path.
+ *
+ * In 'accounts' mode there IS a server in that path, so nothing is published:
+ * no PIN, no user list, no salt, no hash. The browser asks for one account's
+ * salt at the moment somebody types their email, derives locally, and the
+ * comparison happens here. That is the whole reason accounts mode exists, and
+ * it is enforced structurally — there is no branch of this function that can
+ * emit a hash in accounts mode.
+ */
 function publicConfig(cfg) {
-  return {
+  var base = {
     schemaVersion: 1,
     enabled: cfg.enabled === true,
     mode: cfg.mode,
     message: cfg.message,
     hint: cfg.hint,
-    rememberDays: cfg.rememberDays,
-    pin: cfg.pin || null,
-    users: (cfg.users || []).map(function (u) {
-      return {
-        name: u.name, slug: u.slug, enabled: u.enabled !== false, role: u.role,
-        added: u.added || null,
-        salt: u.salt, hash: u.hash, iterations: u.iterations
-      };
-    })
+    rememberDays: cfg.rememberDays
   };
+
+  if (cfg.mode === 'accounts') {
+    base.accounts = true;
+    base.selfRegister = cfg.selfRegister !== false;
+    base.pin = null;
+    base.users = [];
+    return base;
+  }
+
+  base.pin = cfg.pin || null;
+  base.users = (cfg.users || []).map(function (u) {
+    return {
+      name: u.name, slug: u.slug, enabled: u.enabled !== false, role: u.role,
+      added: u.added || null,
+      salt: u.salt, hash: u.hash, iterations: u.iterations
+    };
+  });
+  return base;
 }
 
 function credential(o) {

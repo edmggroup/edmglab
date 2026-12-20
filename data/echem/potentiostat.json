@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Potentiostat (§14) and galvanostat (§15) block diagrams. Two records, rendered by the shared diagram engine. DRAFT content — review before treating as teaching material.",
+  "_README": "Potentiostat (§14) and galvanostat (§15) block diagrams. Two records, rendered by the shared diagram engine.",
   "items": [
     {
       "id": "diagram.potentiostat",
@@ -11,7 +11,6 @@
           "id": "setpoint", "label": "User-defined potential", "sub": "the setpoint",
           "x": 20, "y": 24, "w": 150, "h": 76, "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "The potential you asked for — a fixed value, a sweep, a step, or a small alternating signal riding on a DC level.",
             "quantity": "Controlled. This is the independent variable of the experiment.",
             "role": "Everything downstream exists to make the working electrode actually sit at this potential and to report what current that costs.",
@@ -23,7 +22,6 @@
           "id": "control", "label": "Control electronics", "sub": "drive amplifier",
           "x": 210, "y": 24, "w": 150, "h": 76, "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "Applies whatever potential to the counter electrode is needed to bring the working electrode to the requested potential relative to the reference.",
             "quantity": "Controlled — this is the actuator of the feedback loop.",
             "role": "Note what it drives: the CE, not the WE. The instrument cannot set the working electrode's potential directly; it can only push current through the cell until the measured WE–RE difference matches the setpoint.",
@@ -35,7 +33,6 @@
           "id": "cell", "label": "Electrochemical cell", "sub": "WE · RE · CE",
           "x": 400, "y": 24, "w": 150, "h": 76, "quantity": "none",
           "detail": {
-            "_draft": true,
             "function": "Where the electrochemistry happens. The instrument imposes a condition on this system and records how it answers.",
             "quantity": "Neither. The cell is the object of study.",
             "role": "Most unexpected data originates here rather than in the electronics — connections, reference condition, wetting, electrolyte.",
@@ -47,7 +44,6 @@
           "id": "measure", "label": "Current measurement", "sub": "current follower",
           "x": 590, "y": 24, "w": 150, "h": 76, "quantity": "measured",
           "detail": {
-            "_draft": true,
             "function": "Converts the current flowing through the working electrode into a measurable signal, on a selected current range.",
             "quantity": "Measured. In potentiostatic operation, current is the dependent variable — the answer, not the question.",
             "role": "Everything you report from a potentiostatic experiment is derived from this signal.",
@@ -59,7 +55,6 @@
           "id": "feedback", "label": "Feedback and correction", "sub": "compare · correct",
           "x": 400, "y": 148, "w": 150, "h": 76, "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "Continuously compares the measured WE–RE potential with the setpoint and adjusts the drive to close the gap.",
             "quantity": "Controlled — the loop is how control is actually achieved rather than merely requested.",
             "role": "In Learn terms: the instrument looks at where the electrode is, compares it with where you asked it to be, and pushes. Repeatedly, very fast. That is all a potentiostat is.",
@@ -71,7 +66,6 @@
           "id": "daq", "label": "Data acquisition", "sub": "sample · record",
           "x": 210, "y": 148, "w": 150, "h": 76, "quantity": "measured",
           "detail": {
-            "_draft": true,
             "function": "Samples the measured signals and writes them to file at the chosen interval.",
             "quantity": "Measured — this stage decides which measurements survive into the data.",
             "role": "Sets the resolution of everything you can do afterwards, and cannot be repaired retrospectively.",
@@ -97,7 +91,6 @@
           "id": "gsetpoint", "label": "User-defined current", "sub": "the setpoint",
           "x": 20, "y": 24, "w": 150, "h": 76, "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "The current you asked for — constant, stepped, pulsed, or a small alternating signal on a DC level.",
             "quantity": "Controlled. In galvanostatic operation, current is the independent variable.",
             "role": "This is the mirror image of the potentiostat. Everything that was controlled there is measured here, and vice versa.",
@@ -109,7 +102,6 @@
           "id": "gcontrol", "label": "Current control", "sub": "source / sink",
           "x": 210, "y": 24, "w": 150, "h": 76, "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "Forces the requested current through the cell, adjusting the applied potential by whatever amount is needed to achieve it.",
             "quantity": "Controlled — the actuator of the galvanostatic loop.",
             "role": "The flat current trace in your data is flat because this block is making it flat, not because the cell chose it.",
@@ -121,7 +113,6 @@
           "id": "gcell", "label": "Electrochemical cell", "sub": "WE · RE · CE",
           "x": 400, "y": 24, "w": 150, "h": 76, "quantity": "none",
           "detail": {
-            "_draft": true,
             "function": "The system under study. Identical hardware to the potentiostatic case — only the instrument's role changes.",
             "quantity": "Neither.",
             "role": "The same cell can be run potentiostatically or galvanostatically. Which one you choose is an experimental decision, not a property of the cell.",
@@ -133,7 +124,6 @@
           "id": "gmeasure", "label": "Voltage measurement", "sub": "WE vs RE",
           "x": 590, "y": 24, "w": 150, "h": 76, "quantity": "measured",
           "detail": {
-            "_draft": true,
             "function": "Measures the working electrode's potential against the reference while the requested current flows.",
             "quantity": "Measured. In galvanostatic operation, potential is the dependent variable — this is the cell answering back.",
             "role": "The shape of the potential response carries the chemistry: plateaus, slopes, and the IR step at each current change.",
@@ -145,7 +135,6 @@
           "id": "gfeedback", "label": "Feedback and correction", "sub": "compare · correct",
           "x": 400, "y": 148, "w": 150, "h": 76, "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "Compares the measured current with the setpoint and corrects the drive.",
             "quantity": "Controlled.",
             "role": "Structurally identical to the potentiostatic loop, with the roles of current and potential exchanged. Recognising that symmetry is most of what §13 asks a student to understand.",
@@ -157,7 +146,6 @@
           "id": "gdaq", "label": "Data acquisition", "sub": "sample · record",
           "x": 210, "y": 148, "w": 150, "h": 76, "quantity": "measured",
           "detail": {
-            "_draft": true,
             "function": "Samples and records the potential response at the chosen interval.",
             "quantity": "Measured.",
             "role": "For galvanostatic work the critical requirement is fine sampling immediately after each current change, where the IR step lives.",

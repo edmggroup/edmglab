@@ -1,3 +1,11 @@
+> **Three scripts live in this folder.**
+>
+> | File | Guide | What it is for |
+> |---|---|---|
+> | `Code.gs` | this page | the correction inbox — unauthenticated, worst case a junk row |
+> | `AccessControl.gs` | [ACCESS-CONTROL.md](ACCESS-CONTROL.md) | changing the access list without a git commit |
+> | `Accounts.gs` | [ACCOUNTS.md](ACCOUNTS.md) | people register, an admin approves by email, PINs reset themselves. **Goes in the same project as `AccessControl.gs`**, not its own |
+
 # Optional: corrections into a Google Sheet
 
 **You do not need this.** EDMGLAB's correction form already works with no setup at all: on GitHub Pages it derives the repository from the URL and opens a pre-filled GitHub issue. This is for the case where that is not good enough — group members without a GitHub account, or who will not make one.

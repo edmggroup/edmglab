@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_kind": "cells",
-  "_README": "Cell formats and cell configurations — Instrumentation spec §4. NOTE THE SPLIT: format (coin, pouch, cylindrical) is how the cell is physically built; configuration (half, full, symmetric, three-electrode) is what the measurement is ABOUT. Students routinely conflate them — a coin cell can be a half cell or a full cell. DRAFT content, review before use. Dimensions given are naming conventions only, not specifications.",
+  "_README": "Cell formats and cell configurations — Instrumentation spec §4. NOTE THE SPLIT: format (coin, pouch, cylindrical) is how the cell is physically built; configuration (half, full, symmetric, three-electrode) is what the measurement is ABOUT. Students routinely conflate them — a coin cell can be a half cell or a full cell. Dimensions given are naming conventions only, not specifications.",
 
   "formats": [
     {

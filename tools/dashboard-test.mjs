@@ -88,7 +88,10 @@ for (const [what, re] of STALE) {
 
 head('The remaining-work section is derived');
 ok('it reads the data files rather than listing what somebody remembers',
-  /fillTodo/.test(code) && /review\.json/.test(code) && /instruments\.json/.test(code));
+  /fillTodo/.test(code) && /instruments\.json/.test(code));
+/* The review system was removed at the group's request. The landing page
+   must say nothing about review status — neither "unchecked" nor "checked". */
+ok('and says nothing about review status', !/#\/review|review\.json|finalised|none of the content has been reviewed/i.test(code));
 ok('unbuilt modules come from the nav model, not a second list',
   /MODULES\.filter\(\(m\) => !m\.view\)/.test(code));
 ok('the instruments row disappears once the file is filled in',

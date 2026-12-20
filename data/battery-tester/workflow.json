@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Battery testing workflow — Instrumentation spec §5. Every step carries purpose, controlled and measured parameters, expected result, considerations, common mistakes, safety and data output. DRAFT — review before treating as procedure. This is a teaching outline, NOT a laboratory SOP: your group's own written procedure always takes precedence.",
+  "_README": "Battery testing workflow — Instrumentation spec §5. Every step carries purpose, controlled and measured parameters, expected result, considerations, common mistakes, safety and data output. This is a teaching outline, NOT a laboratory SOP: your group's own written procedure always takes precedence.",
   "items": [
     {
       "id": "wf.assembly", "n": 1, "name": "Cell assembly", "phase": "prepare",

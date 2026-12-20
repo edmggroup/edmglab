@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Electrochemical workstation fundamentals — Instrumentation spec §13. DRAFT content, vendor-neutral. The `aliases` fields include the technique names printed in OrigaLys OrigaMaster, taken from the OrigaLys OrigaFlex catalogue, so a student searching the term on the lab instrument's screen finds the right page. NO instrument specifications appear here — ranges, resolution and accuracy belong in instruments.json, filled from your own manual.",
+  "_README": "Electrochemical workstation fundamentals — Instrumentation spec §13. The `aliases` fields include the technique names printed in OrigaLys OrigaMaster, taken from the OrigaLys OrigaFlex catalogue, so a student searching the term on the lab instrument's screen finds the right page. NO instrument specifications appear here — ranges, resolution and accuracy belong in instruments.json, filled from your own manual.",
   "items": [
     {
       "id": "concept.ec_potentiostatic_vs_galvanostatic",

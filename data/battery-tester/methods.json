@@ -1,11 +1,10 @@
 {
   "schemaVersion": 1,
-  "_README": "Battery tester method library — Instrumentation spec §6. Each record follows the §34 five-layer shape (instrument / cell / appliedSignal / response / processing / interpretation) so the separation cannot be blurred in prose. DRAFT: scientifically defensible and vendor-neutral, but review before treating as teaching material. No instrument specifications appear here.",
+  "_README": "Battery tester method library — Instrumentation spec §6. Each record follows the §34 five-layer shape (instrument / cell / appliedSignal / response / processing / interpretation) so the separation cannot be blurred in prose. No instrument specifications appear here.",
   "items": [
     {
       "id": "method.ocv",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Open-circuit voltage (OCV)",
       "aliases": [
         "OCV",
@@ -13,6 +12,48 @@
         "rest step"
       ],
       "summary": "No current is applied; the cell voltage is recorded as it relaxes. Almost always the first and last step of a schedule.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What is recorded: voltage at zero current",
+          "caption": "After current stops, the voltage relaxes towards equilibrium — quickly at first, then slowly for hours. Record how long the cell rested: an 'OCV' after ten minutes and one after ten hours are different numbers.",
+          "alt": "Voltage against time after a charge step ends: an immediate small drop, then a slow decay levelling off.",
+          "x": {
+            "label": "Rest time",
+            "unit": "h",
+            "min": 0,
+            "max": 10,
+            "ticks": [
+              0,
+              2,
+              4,
+              6,
+              8,
+              10
+            ]
+          },
+          "y": {
+            "label": "Voltage",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Open-circuit voltage",
+              "model": "expr",
+              "y": "V0 + 0.03*exp(-x/0.3) + 0.03*exp(-x/3)",
+              "vars": {
+                "V0": 3.4
+              },
+              "n": 400,
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Two-time-constant relaxation; numbers illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "nothing",
         "measures": "voltage",
@@ -87,7 +128,6 @@
     {
       "id": "method.cc_charge_discharge",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Constant-current charge / discharge",
       "aliases": [
         "CC",
@@ -96,6 +136,182 @@
         "galvanostatic cycling"
       ],
       "summary": "A fixed current is forced through the cell and the voltage is recorded. The foundation of nearly every battery measurement.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "A constant current: positive to charge, negative to discharge, each step ended by a voltage limit (or a time or capacity limit), often with rests between.",
+          "alt": "Current against time: a positive constant block, a rest at zero, then a negative constant block.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u.",
+            "min": -1.3,
+            "max": 1.3
+          },
+          "series": [
+            {
+              "label": "Applied current",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  4.4,
+                  1
+                ],
+                [
+                  4.401,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  5.001,
+                  -1
+                ],
+                [
+                  9.4,
+                  -1
+                ],
+                [
+                  9.401,
+                  0
+                ],
+                [
+                  10,
+                  0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 0,
+              "tone": "muted"
+            }
+          ],
+          "assumptions": [
+            "A charge, a rest and a discharge at equal current magnitude."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "The voltage follows the electrode's own voltage–composition curve — flat where two phases coexist, sloping where the composition changes continuously — and the capacity is the current integrated over each step.",
+          "alt": "Voltage against time: a rising charge curve with a long flat plateau, a short rest, then a falling discharge curve with a plateau slightly lower.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Voltage",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  2.9
+                ],
+                [
+                  0.15,
+                  3.38
+                ],
+                [
+                  0.6,
+                  3.45
+                ],
+                [
+                  3.8,
+                  3.48
+                ],
+                [
+                  4.2,
+                  3.6
+                ],
+                [
+                  4.4,
+                  4.0
+                ],
+                [
+                  4.401,
+                  3.6
+                ],
+                [
+                  5,
+                  3.45
+                ],
+                [
+                  5.001,
+                  3.36
+                ],
+                [
+                  5.5,
+                  3.35
+                ],
+                [
+                  8.6,
+                  3.33
+                ],
+                [
+                  9.1,
+                  3.2
+                ],
+                [
+                  9.4,
+                  2.5
+                ],
+                [
+                  9.401,
+                  2.9
+                ],
+                [
+                  10,
+                  3.1
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 2.2,
+              "y": 3.465,
+              "text": "charge plateau",
+              "dx": 0,
+              "dy": -16
+            },
+            {
+              "x": 7,
+              "y": 3.34,
+              "text": "discharge plateau",
+              "dx": 0,
+              "dy": 26
+            }
+          ],
+          "assumptions": [
+            "A LiFePO₄-like flat plateau with polarisation between charge and discharge; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current",
         "measures": "voltage",
@@ -194,7 +410,6 @@
     {
       "id": "method.cv_hold",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Constant-voltage hold",
       "aliases": [
         "CV hold",
@@ -202,6 +417,46 @@
         "potentiostatic hold"
       ],
       "summary": "The voltage is held fixed and the current is allowed to decay. Usually the second half of a CC-CV charge.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back during the hold",
+          "caption": "With the voltage held, the current decays as the electrode finishes reacting. The hold ends when the current falls below a termination threshold — a choice that changes the capacity, so report it.",
+          "alt": "Current against time during a constant-voltage hold: a decaying curve crossing a horizontal termination line.",
+          "x": {
+            "label": "Hold time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.1
+          },
+          "series": [
+            {
+              "label": "Current",
+              "model": "expr",
+              "y": "exp(-x/2.2)",
+              "n": 300,
+              "tone": "accent"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 0.1,
+              "text": "termination current",
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "An exponential decay; time scale illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "voltage",
         "measures": "current",
@@ -280,7 +535,6 @@
     {
       "id": "method.cccv",
       "module": "battery-tester",
-      "_draft": true,
       "name": "CC-CV charging",
       "aliases": [
         "CC-CV",
@@ -288,6 +542,85 @@
         "constant current constant voltage"
       ],
       "summary": "Constant current to the voltage limit, then constant voltage until the current falls below a cutoff. The standard charge protocol for most battery chemistries.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "Voltage and current through CC then CV",
+          "caption": "In the constant-current stage the voltage rises; once it reaches the limit the charger holds it there and the current tapers. At higher rates the limit arrives earlier and more of the capacity comes in the tail.",
+          "alt": "Voltage and current against time on one normalised axis: the voltage rises then flattens at the limit; the current is constant then decays once the voltage limit is reached.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Normalised value",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.15
+          },
+          "series": [
+            {
+              "label": "Voltage",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0.55
+                ],
+                [
+                  0.3,
+                  0.72
+                ],
+                [
+                  3,
+                  0.82
+                ],
+                [
+                  5,
+                  0.9
+                ],
+                [
+                  6,
+                  1.0
+                ],
+                [
+                  10,
+                  1.0
+                ]
+              ],
+              "smooth": true,
+              "tone": "accent"
+            },
+            {
+              "label": "Current",
+              "model": "expr",
+              "y": "step(6 - x) + step(x - 6)*exp(-(x - 6)/1.2)",
+              "n": 500,
+              "tone": "warn"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 0,
+              "x2": 6,
+              "text": "CC",
+              "tone": "muted"
+            },
+            {
+              "x1": 6,
+              "x2": 10,
+              "text": "CV",
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Shapes only; both quantities scaled to their own maximum."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current, then voltage",
         "measures": "voltage, then current",
@@ -379,7 +712,6 @@
     {
       "id": "method.formation",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Formation cycling",
       "aliases": [
         "formation",
@@ -387,6 +719,131 @@
         "conditioning"
       ],
       "summary": "The first few cycles of a new cell, usually at low rate, during which interfacial layers form and irreversible capacity is consumed.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "First cycle versus second",
+          "caption": "The first lithiation of a graphite electrode shows an extra shoulder as the electrolyte is reduced to form the SEI, and runs further than the second; that extra charge does not come back on delithiation. It is the irreversible capacity — report it with the first-cycle coulombic efficiency.",
+          "alt": "Voltage against capacity for a graphite half cell: the first lithiation has a shoulder near 0.8 V and runs further than the second; the delithiation curve returns less capacity.",
+          "x": {
+            "label": "Capacity",
+            "unit": "mAh/g",
+            "min": 0,
+            "max": 420,
+            "ticks": [
+              0,
+              100,
+              200,
+              300,
+              400
+            ]
+          },
+          "y": {
+            "label": "Voltage",
+            "unit": "V vs Li⁺/Li",
+            "min": 0,
+            "max": 1.6,
+            "ticks": [
+              0,
+              0.5,
+              1.0,
+              1.5
+            ]
+          },
+          "series": [
+            {
+              "label": "Cycle 1 lithiation",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  1.55
+                ],
+                [
+                  8,
+                  1.0
+                ],
+                [
+                  25,
+                  0.82
+                ],
+                [
+                  45,
+                  0.75
+                ],
+                [
+                  60,
+                  0.45
+                ],
+                [
+                  80,
+                  0.22
+                ],
+                [
+                  180,
+                  0.12
+                ],
+                [
+                  330,
+                  0.08
+                ],
+                [
+                  390,
+                  0.01
+                ]
+              ],
+              "smooth": true,
+              "tone": "warn"
+            },
+            {
+              "label": "Cycle 2 lithiation",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  1.55
+                ],
+                [
+                  5,
+                  0.6
+                ],
+                [
+                  15,
+                  0.24
+                ],
+                [
+                  110,
+                  0.12
+                ],
+                [
+                  280,
+                  0.08
+                ],
+                [
+                  345,
+                  0.01
+                ]
+              ],
+              "smooth": true,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 30,
+              "y": 0.8,
+              "text": "SEI formation",
+              "dx": 14,
+              "dy": -10,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "A graphite-like voltage profile; capacities illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current (usually CC or CC-CV at low rate)",
         "measures": "voltage and capacity",
@@ -468,7 +925,6 @@
     {
       "id": "method.rate_capability",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Rate capability",
       "aliases": [
         "rate capability",
@@ -476,6 +932,212 @@
         "C-rate ladder"
       ],
       "summary": "Capacity measured across a series of increasing currents, then returned to the starting rate. Separates genuine rate limitation from irreversible damage.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "Capacity at each rate",
+          "caption": "Blocks of cycles at rising rates, then a return to the first rate. Capacity falls as the rate rises — the electrode cannot be fully used in the time allowed. If the return block does not recover, that suggests damage rather than a rate limitation alone — check it against the voltage curves.",
+          "alt": "Discharge capacity against cycle number in blocks of five: highest at the lowest rate, stepping down at each higher rate, then recovering to nearly the original value when the rate returns.",
+          "x": {
+            "label": "Cycle",
+            "min": 0,
+            "max": 36,
+            "ticks": [
+              0,
+              5,
+              10,
+              15,
+              20,
+              25,
+              30,
+              35
+            ]
+          },
+          "y": {
+            "label": "Capacity",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.15
+          },
+          "series": [
+            {
+              "label": "Discharge capacity",
+              "model": "points",
+              "points": [
+                [
+                  1,
+                  1.0
+                ],
+                [
+                  2,
+                  1.0
+                ],
+                [
+                  3,
+                  1.0
+                ],
+                [
+                  4,
+                  1.0
+                ],
+                [
+                  5,
+                  1.0
+                ],
+                [
+                  6,
+                  0.95
+                ],
+                [
+                  7,
+                  0.95
+                ],
+                [
+                  8,
+                  0.95
+                ],
+                [
+                  9,
+                  0.95
+                ],
+                [
+                  10,
+                  0.95
+                ],
+                [
+                  11,
+                  0.86
+                ],
+                [
+                  12,
+                  0.86
+                ],
+                [
+                  13,
+                  0.86
+                ],
+                [
+                  14,
+                  0.86
+                ],
+                [
+                  15,
+                  0.86
+                ],
+                [
+                  16,
+                  0.72
+                ],
+                [
+                  17,
+                  0.72
+                ],
+                [
+                  18,
+                  0.72
+                ],
+                [
+                  19,
+                  0.72
+                ],
+                [
+                  20,
+                  0.72
+                ],
+                [
+                  21,
+                  0.52
+                ],
+                [
+                  22,
+                  0.52
+                ],
+                [
+                  23,
+                  0.52
+                ],
+                [
+                  24,
+                  0.52
+                ],
+                [
+                  25,
+                  0.52
+                ],
+                [
+                  26,
+                  0.3
+                ],
+                [
+                  27,
+                  0.3
+                ],
+                [
+                  28,
+                  0.3
+                ],
+                [
+                  29,
+                  0.3
+                ],
+                [
+                  30,
+                  0.3
+                ],
+                [
+                  31,
+                  0.98
+                ],
+                [
+                  32,
+                  0.98
+                ],
+                [
+                  33,
+                  0.98
+                ],
+                [
+                  34,
+                  0.98
+                ],
+                [
+                  35,
+                  0.98
+                ]
+              ],
+              "tone": "accent",
+              "dots": true
+            }
+          ],
+          "annotations": [
+            {
+              "x": 3,
+              "y": 1.0,
+              "text": "C/10",
+              "dx": 0,
+              "dy": -14
+            },
+            {
+              "x": 28,
+              "y": 0.3,
+              "text": "5C",
+              "dx": 0,
+              "dy": -14
+            },
+            {
+              "x": 33,
+              "y": 0.98,
+              "text": "back to C/10",
+              "dx": -4,
+              "dy": -14
+            }
+          ],
+          "assumptions": [
+            "Seven blocks of five cycles; capacities illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current, stepped between blocks of cycles",
         "measures": "voltage and capacity",
@@ -562,7 +1224,6 @@
     {
       "id": "method.long_term_cycling",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Long-term cycling",
       "aliases": [
         "cycle life",
@@ -570,6 +1231,60 @@
         "cycling stability"
       ],
       "summary": "Repeated charge–discharge at a fixed rate over hundreds to thousands of cycles, tracking how capacity and efficiency evolve.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "Retention and efficiency over many cycles",
+          "caption": "Read the two together: retention says how much capacity is left, coulombic efficiency how much charge is lost each cycle. A slow fade with efficiency near 100% and a sudden drop after a dip in efficiency tell different stories.",
+          "alt": "Capacity retention falling slowly from 100 to about 85 percent over 500 cycles, with coulombic efficiency close to 100 percent throughout except the first cycles.",
+          "x": {
+            "label": "Cycle",
+            "min": 0,
+            "max": 500,
+            "ticks": [
+              0,
+              100,
+              200,
+              300,
+              400,
+              500
+            ]
+          },
+          "y": {
+            "label": "Percent",
+            "unit": "%",
+            "min": 80,
+            "max": 102,
+            "ticks": [
+              80,
+              85,
+              90,
+              95,
+              100
+            ]
+          },
+          "series": [
+            {
+              "label": "Capacity retention",
+              "model": "expr",
+              "y": "100 - 0.03*x",
+              "n": 200,
+              "tone": "accent"
+            },
+            {
+              "label": "Coulombic efficiency",
+              "model": "expr",
+              "y": "99.8 - 9*exp(-x/2)",
+              "n": 500,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "A linear fade and a formation-like efficiency rise; numbers illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current",
         "measures": "voltage, capacity and efficiency per cycle",
@@ -657,13 +1372,69 @@
     {
       "id": "method.capacity_retention",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Capacity retention",
       "aliases": [
         "capacity retention",
         "capacity fade"
       ],
       "summary": "Not a separate experiment — an analysis derived from cycling data, expressing capacity relative to a chosen reference cycle.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "The reference cycle changes the number",
+          "caption": "The same data, normalised two ways. Referenced to cycle 1, the formation loss in the first cycles is counted as fade; referenced to cycle 5, it is not. Neither is wrong — leaving the reference unstated is.",
+          "alt": "Capacity retention against cycle number for the same cell, normalised to cycle 1 and to cycle 5: the cycle-1 curve sits several percent lower throughout.",
+          "x": {
+            "label": "Cycle",
+            "min": 0,
+            "max": 200,
+            "ticks": [
+              0,
+              50,
+              100,
+              150,
+              200
+            ]
+          },
+          "y": {
+            "label": "Retention",
+            "unit": "%",
+            "min": 80,
+            "max": 102,
+            "ticks": [
+              80,
+              85,
+              90,
+              95,
+              100
+            ]
+          },
+          "series": [
+            {
+              "label": "Normalised to cycle 1",
+              "model": "expr",
+              "y": "(94 - 0.04*x + 6*exp(-(x - 1)/1.2))/100*100",
+              "n": 300,
+              "from": 1,
+              "to": 200,
+              "tone": "warn"
+            },
+            {
+              "label": "Normalised to cycle 5",
+              "model": "expr",
+              "y": "(94 - 0.04*x + 6*exp(-(x - 1)/1.2))/(94 - 0.2 + 6*exp(-4/1.2))*100",
+              "n": 300,
+              "from": 5,
+              "to": 200,
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "One capacity curve with a formation loss in the first cycles and a slow fade; numbers illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "nothing additional",
         "measures": "derived from long-term cycling data",
@@ -730,7 +1501,6 @@
     {
       "id": "method.coulombic_efficiency",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Coulombic efficiency",
       "aliases": [
         "coulombic efficiency",
@@ -738,6 +1508,60 @@
         "faradaic efficiency"
       ],
       "summary": "Also an analysis rather than an experiment: the ratio of discharge to charge capacity within a cycle. One of the most sensitive early indicators of trouble.",
+      "figures": [
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "Coulombic efficiency over the first cycles",
+          "caption": "The first cycles are low while interphases form; efficiency then climbs towards 100%. The last fraction of a percent matters most: 99.0% and 99.9% mean a tenfold difference in charge lost per cycle, so read the axis scale before reading the shape.",
+          "alt": "Coulombic efficiency against cycle number: low at first, rising quickly, then levelling just below 100 percent.",
+          "x": {
+            "label": "Cycle",
+            "min": 0,
+            "max": 30,
+            "ticks": [
+              0,
+              10,
+              20,
+              30
+            ]
+          },
+          "y": {
+            "label": "Coulombic efficiency",
+            "unit": "%",
+            "min": 88,
+            "max": 101,
+            "ticks": [
+              90,
+              95,
+              100
+            ]
+          },
+          "series": [
+            {
+              "label": "Coulombic efficiency",
+              "model": "expr",
+              "y": "99.8 - 10*exp(-(x - 1)/1.6)",
+              "n": 300,
+              "from": 1,
+              "to": 30,
+              "tone": "accent"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 100,
+              "text": "100%",
+              "tone": "muted",
+              "at": "left",
+              "below": true
+            }
+          ],
+          "assumptions": [
+            "A formation-like rise to 99.8%; numbers illustrative."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "nothing additional",
         "measures": "derived from charge and discharge capacities of the same cycle",
@@ -815,7 +1639,6 @@
     {
       "id": "method.pulse",
       "module": "battery-tester",
-      "_draft": true,
       "name": "Pulse testing",
       "aliases": [
         "pulse test",
@@ -824,6 +1647,121 @@
         "HPPC"
       ],
       "summary": "Short current pulses separated by rest, used to probe resistance and its dependence on state of charge.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "Short current pulses separated by rests, repeated at different states of charge. Small enough not to move the state of charge much, long enough to see the response.",
+          "alt": "Current against time: two short rectangular pulses separated by rests at zero.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u.",
+            "min": -0.1,
+            "max": 1.2
+          },
+          "series": [
+            {
+              "label": "Applied current",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1.001,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  2.001,
+                  0
+                ],
+                [
+                  6,
+                  0
+                ],
+                [
+                  6.001,
+                  1
+                ],
+                [
+                  7,
+                  1
+                ],
+                [
+                  7.001,
+                  0
+                ],
+                [
+                  10,
+                  0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Two identical pulses with rests."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "The voltage jumps instantly (ohmic resistance), keeps moving during the pulse (charge transfer and diffusion), and relaxes back when the current stops. Which resistance you quote depends on when in the pulse you read it — say so.",
+          "alt": "Voltage against time: an instant drop at each pulse, a further slow drop during it, and a relaxation back up afterwards.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Voltage",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "V0 - step(x - 1)*step(2 - x)*(0.1 + 0.08*(1 - exp(-(x - 1)/0.3))) - step(x - 2)*step(6 - x)*0.08*exp(-(x - 2)/0.4) - step(x - 6)*step(7 - x)*(0.1 + 0.08*(1 - exp(-(x - 6)/0.3))) - step(x - 7)*0.08*exp(-(x - 7)/0.4)",
+              "vars": {
+                "V0": 1.0
+              },
+              "n": 1400,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 1.02,
+              "y": 0.9,
+              "text": "ohmic step",
+              "dx": 40,
+              "dy": 6,
+              "anchor": "start"
+            }
+          ],
+          "assumptions": [
+            "An ohmic step, an exponential polarisation and an exponential relaxation; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current, applied in short pulses",
         "measures": "voltage response during and after each pulse",
@@ -906,7 +1844,6 @@
     {
       "id": "method.gitt",
       "module": "battery-tester",
-      "_draft": true,
       "name": "GITT — galvanostatic intermittent titration",
       "aliases": [
         "GITT",
@@ -914,6 +1851,127 @@
         "PITT & GITT"
       ],
       "summary": "A current pulse followed by a long rest, repeated across the state of charge, used to approach the near-equilibrium potential and probe transport.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "A short constant-current pulse, then a long rest at open circuit, repeated across the whole state-of-charge range. The rests are what make it a titration: each ends close to equilibrium.",
+          "alt": "Current against time: short pulses separated by much longer rests.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u.",
+            "min": -0.1,
+            "max": 1.2
+          },
+          "series": [
+            {
+              "label": "Applied current",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.5,
+                  0
+                ],
+                [
+                  0.501,
+                  1
+                ],
+                [
+                  1.5,
+                  1
+                ],
+                [
+                  1.501,
+                  0
+                ],
+                [
+                  5,
+                  0
+                ],
+                [
+                  5.001,
+                  1
+                ],
+                [
+                  6,
+                  1
+                ],
+                [
+                  6.001,
+                  0
+                ],
+                [
+                  10,
+                  0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Two pulse-and-rest steps; the rest is drawn shorter than real GITT rests to keep the picture readable."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back: ΔE_τ and ΔE_s",
+          "caption": "During each pulse the voltage rises (ΔE_τ, read without the instantaneous IR step); after it, the cell relaxes to a new equilibrium a little higher (ΔE_s). Their ratio, squared, goes into the GITT equation — see its worked example.",
+          "alt": "Voltage against time: during each pulse a jump and a rise, then a relaxation to a slightly higher plateau than before the pulse.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Voltage",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "V0 + step(x - 0.5)*step(1.5 - x)*(0.06 + 0.2*sqrt(abs(x - 0.5))) + step(x - 1.5)*(0.05 + 0.15*exp(-(x - 1.5)/0.5)) + step(x - 5)*step(6 - x)*(0.06 + 0.2*sqrt(abs(x - 5))) + step(x - 6)*(0.05 + 0.15*exp(-(x - 6)/0.5))",
+              "vars": {
+                "V0": 0.3
+              },
+              "n": 1400,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 1.45,
+              "y": 0.555,
+              "text": "ΔE_τ",
+              "dx": 12,
+              "dy": 4
+            },
+            {
+              "x": 8.5,
+              "y": 0.4,
+              "text": "ΔE_s",
+              "dx": 0,
+              "dy": -24
+            }
+          ],
+          "assumptions": [
+            "A square-root-of-time rise during the pulse and an exponential relaxation after it; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "current, in pulses",
         "measures": "voltage during the pulse and throughout the relaxation",
@@ -998,13 +2056,114 @@
     {
       "id": "method.pitt",
       "module": "battery-tester",
-      "_draft": true,
       "name": "PITT — potentiostatic intermittent titration",
       "aliases": [
         "PITT",
         "potentiostatic intermittent titration technique"
       ],
       "summary": "The potentiostatic counterpart of GITT: step the potential, let the current decay, repeat across the potential range.",
+      "figures": [
+        {
+          "id": "applied",
+          "kind": "plot",
+          "title": "What the instrument applies",
+          "caption": "Small potential steps, each held until the current decays below a threshold, climbing through the potential range like a staircase.",
+          "alt": "Potential against time: a staircase of small equal steps.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Potential",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.1
+          },
+          "series": [
+            {
+              "label": "Applied potential",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0.2
+                ],
+                [
+                  2,
+                  0.2
+                ],
+                [
+                  2.001,
+                  0.4
+                ],
+                [
+                  4,
+                  0.4
+                ],
+                [
+                  4.001,
+                  0.6
+                ],
+                [
+                  6,
+                  0.6
+                ],
+                [
+                  6.001,
+                  0.8
+                ],
+                [
+                  8,
+                  0.8
+                ],
+                [
+                  8.001,
+                  1.0
+                ],
+                [
+                  10,
+                  1.0
+                ]
+              ],
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Equal steps of equal duration."
+          ]
+        },
+        {
+          "id": "response",
+          "kind": "plot",
+          "title": "What comes back",
+          "caption": "After each step the current spikes and decays as the electrode reaches its new equilibrium composition. The charge under each decay is the capacity of that potential step; the shape of the decay is what PITT analyses.",
+          "alt": "Current against time: a spike and a decay after each potential step.",
+          "x": {
+            "label": "Time",
+            "min": 0,
+            "max": 10,
+            "ticks": false
+          },
+          "y": {
+            "label": "Current",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Response",
+              "model": "expr",
+              "y": "step(x - 2)*step(4 - x)*exp(-(x - 2)/0.35) + step(x - 4)*step(6 - x)*1.3*exp(-(x - 4)/0.45) + step(x - 6)*step(8 - x)*0.8*exp(-(x - 6)/0.35) + step(x - 8)*0.5*exp(-(x - 8)/0.3)",
+              "n": 1400,
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Exponential decays of different size after each step; shapes only."
+          ]
+        }
+      ],
       "instrument": {
         "controls": "potential, in steps",
         "measures": "current decay after each step",

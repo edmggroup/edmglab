@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Characterisation technique library — Roadmap P9. Every record must state what the technique CANNOT tell you; the health check refuses a record without it. That field is the reason this library exists: almost every characterisation mistake in this field is a technique applied outside what it can answer, and the answer still looks like a result. DRAFT — pending review by the research group.",
+  "_README": "Characterisation technique library — Roadmap P9. Every record must state what the technique CANNOT tell you; the health check refuses a record without it. That field is the reason this library exists: almost every characterisation mistake in this field is a technique applied outside what it can answer, and the answer still looks like a result.",
   "_note_on_numbers": "This library deliberately contains almost no numeric specifications. Resolution, detection limit and spot size are properties of a particular instrument and configuration, not of a technique, and quoting them here would invite someone to cite a number that does not describe the machine they used. Where a number is definitional it is given as such. Fill in your own instruments' figures from their manuals.",
   "families": [
     {
@@ -26,6 +26,10 @@
     {
       "id": "vibrational",
       "label": "Vibrational and bonding"
+    },
+    {
+      "id": "optical",
+      "label": "Optical and electronic"
     }
   ],
   "items": [
@@ -83,6 +87,259 @@
         "Fitting an amorphous hump as background and then not mentioning it",
         "Assigning a phase on peak positions alone when relative intensities do not match"
       ],
+      "figures": [
+        {
+          "id": "bragg",
+          "kind": "schematic",
+          "title": "Bragg reflection",
+          "view": [
+            360,
+            210
+          ],
+          "caption": "X-rays reflect from successive planes of atoms. The ray from the second plane travels an extra 2d sin θ; only where that extra path is a whole number of wavelengths do the reflections add up — which is why a crystal gives peaks at particular angles and nothing in between.",
+          "alt": "Two X-ray paths reflecting off parallel atomic planes spaced d apart, each meeting the planes at angle θ, with the Bragg condition n lambda = 2 d sin theta written above.",
+          "shapes": [
+            {
+              "t": "planes",
+              "x": 30,
+              "y": 110,
+              "w": 280,
+              "n": 4,
+              "gap": 22,
+              "tone": "muted",
+              "dots": 8
+            },
+            {
+              "t": "wave",
+              "x1": 55,
+              "y1": 32,
+              "x2": 163,
+              "y2": 107,
+              "tone": "accent",
+              "amp": 4,
+              "cycles": 5,
+              "arrow": "end"
+            },
+            {
+              "t": "wave",
+              "x1": 167,
+              "y1": 107,
+              "x2": 275,
+              "y2": 32,
+              "tone": "accent",
+              "amp": 4,
+              "cycles": 5,
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 86,
+              "y1": 54,
+              "x2": 194,
+              "y2": 129,
+              "tone": "muted",
+              "arrow": "end",
+              "dash": true
+            },
+            {
+              "t": "line",
+              "x1": 198,
+              "y1": 129,
+              "x2": 306,
+              "y2": 54,
+              "tone": "muted",
+              "arrow": "end",
+              "dash": true
+            },
+            {
+              "t": "arc",
+              "cx": 165,
+              "cy": 110,
+              "r": 28,
+              "a1": 145,
+              "a2": 180,
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 124,
+              "y": 104,
+              "text": "θ",
+              "size": "m",
+              "anchor": "middle"
+            },
+            {
+              "t": "arc",
+              "cx": 167,
+              "cy": 110,
+              "r": 28,
+              "a1": 0,
+              "a2": 35,
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 208,
+              "y": 104,
+              "text": "θ",
+              "size": "m",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 326,
+              "y1": 110,
+              "x2": 326,
+              "y2": 132,
+              "tone": "text",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 334,
+              "y": 126,
+              "text": "d",
+              "size": "m"
+            },
+            {
+              "t": "text",
+              "x": 14,
+              "y": 22,
+              "text": "X-rays in"
+            },
+            {
+              "t": "text",
+              "x": 346,
+              "y": 22,
+              "text": "reflected",
+              "anchor": "end"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 22,
+              "text": "nλ = 2d sin θ",
+              "size": "m",
+              "anchor": "middle",
+              "tone": "accent",
+              "weight": "bold"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 200,
+              "text": "extra path from the next plane = 2d sin θ",
+              "anchor": "middle",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "kind": "plot",
+          "title": "What a pattern looks like",
+          "caption": "Sharp peaks come from large, well-ordered crystallites; a broad hump at a similar angle means order over only a few layers. Position gives the spacing (Bragg's law). Width gives a crystallite size (Scherrer) — after the instrument's own width is removed — and identifying a phase needs the whole pattern, not one peak.",
+          "alt": "Intensity against 2 theta from 10 to 70 degrees. A graphite-like pattern with a sharp (002) peak at 26.5 degrees and small peaks near 42 to 45 and 54.6 degrees, compared with a disordered carbon showing a broad hump near 23 degrees and a weaker broad band near 43 degrees.",
+          "x": {
+            "label": "2θ",
+            "unit": "°",
+            "min": 10,
+            "max": 70,
+            "ticks": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70
+            ]
+          },
+          "y": {
+            "label": "Intensity",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Graphitic carbon",
+              "model": "peaks",
+              "peaks": [
+                [
+                  26.5,
+                  1.0,
+                  0.35
+                ],
+                [
+                  42.4,
+                  0.05,
+                  0.5
+                ],
+                [
+                  44.5,
+                  0.07,
+                  0.5
+                ],
+                [
+                  54.6,
+                  0.05,
+                  0.45
+                ]
+              ],
+              "base": 0.03,
+              "n": 900,
+              "tone": "accent"
+            },
+            {
+              "label": "Disordered (hard) carbon",
+              "model": "peaks",
+              "peaks": [
+                [
+                  23.0,
+                  0.42,
+                  8.0
+                ],
+                [
+                  43.5,
+                  0.13,
+                  6.0
+                ]
+              ],
+              "base": 0.03,
+              "n": 500,
+              "tone": "warn"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 26.5,
+              "y": 1.03,
+              "text": "(002), sharp",
+              "dx": 16,
+              "dy": 6,
+              "tone": "accent"
+            },
+            {
+              "x": 25.0,
+              "y": 0.383,
+              "text": "broad (002)",
+              "dx": 20,
+              "dy": -6,
+              "tone": "warn"
+            },
+            {
+              "x": 54.6,
+              "y": 0.08,
+              "text": "(004)",
+              "dx": 0,
+              "dy": -16
+            }
+          ],
+          "assumptions": [
+            "Peak positions of graphite for Cu Kα radiation (λ = 1.5406 Å); heights and widths chosen for clarity.",
+            "Real patterns add background, Kα₂ shoulders and noise."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.sem",
         "technique.tem",
@@ -95,6 +352,10 @@
         "material.ni_oh2",
         "material.nvp",
         "material.pb"
+      ],
+      "equationIds": [
+        "formula.bragg_d_spacing",
+        "formula.scherrer_crystallite_size"
       ],
       "materialNotes": {
         "material.nafepo4": "The record states that only the olivine polymorph cycles and maricite does not — same formula, different structure. XRD is what tells the two apart, and \"NaFePO₄\" alone does not identify the material.",
@@ -159,6 +420,212 @@
         "Attributing a feature to the material when it was introduced by the coating or the beam",
         "Quoting magnification instead of a scale bar — magnification depends on the display size and means nothing on its own"
       ],
+      "figures": [
+        {
+          "id": "signals",
+          "kind": "schematic",
+          "title": "Where each signal comes from",
+          "view": [
+            360,
+            210
+          ],
+          "caption": "The beam spreads into a pear-shaped volume, about a micrometre deep at typical voltages (it depends on the voltage and the material). Secondary electrons escape only from the top few nanometres, so they show surface shape; backscattered electrons come from deeper and are brighter for heavier elements; X-rays — the EDS signal — come from the whole volume, so an EDS 'surface' analysis is really an analysis of roughly the top micrometre.",
+          "alt": "A cross-section of a sample with an electron beam entering from above. Inside, a pear-shaped interaction volume: a thin top layer labelled secondary electrons, surface shape; a larger upper region labelled backscattered electrons, atomic number; and the whole volume labelled X-rays, elements, from about one micrometre deep.",
+          "shapes": [
+            {
+              "t": "line",
+              "x1": 110,
+              "y1": 8,
+              "x2": 110,
+              "y2": 72,
+              "tone": "accent",
+              "arrow": "end",
+              "w": 3
+            },
+            {
+              "t": "text",
+              "x": 120,
+              "y": 24,
+              "text": "electron beam",
+              "tone": "accent"
+            },
+            {
+              "t": "rect",
+              "x": 8,
+              "y": 76,
+              "w": 344,
+              "h": 128,
+              "tone": "muted",
+              "fill": true,
+              "r": 2
+            },
+            {
+              "t": "path",
+              "d": "M110,77 C56,88 50,186 110,192 C170,186 164,88 110,77 Z",
+              "tone": "alt",
+              "fill": true
+            },
+            {
+              "t": "path",
+              "d": "M110,77 C72,84 68,138 110,142 C152,138 148,84 110,77 Z",
+              "tone": "warn",
+              "fill": true
+            },
+            {
+              "t": "rect",
+              "x": 80,
+              "y": 77,
+              "w": 60,
+              "h": 6,
+              "tone": "ok",
+              "fill": true,
+              "r": 1
+            },
+            {
+              "t": "line",
+              "x1": 140,
+              "y1": 80,
+              "x2": 192,
+              "y2": 92,
+              "tone": "ok"
+            },
+            {
+              "t": "text",
+              "x": 196,
+              "y": 96,
+              "text": "SE: surface shape",
+              "tone": "ok"
+            },
+            {
+              "t": "line",
+              "x1": 146,
+              "y1": 116,
+              "x2": 192,
+              "y2": 126,
+              "tone": "warn"
+            },
+            {
+              "t": "text",
+              "x": 196,
+              "y": 130,
+              "text": "BSE: atomic number",
+              "tone": "warn"
+            },
+            {
+              "t": "line",
+              "x1": 160,
+              "y1": 160,
+              "x2": 192,
+              "y2": 162,
+              "tone": "alt"
+            },
+            {
+              "t": "text",
+              "x": 196,
+              "y": 166,
+              "text": "X-rays: elements,",
+              "tone": "alt"
+            },
+            {
+              "t": "text",
+              "x": 196,
+              "y": 184,
+              "text": "from ~1 µm deep",
+              "tone": "alt"
+            },
+            {
+              "t": "text",
+              "x": 16,
+              "y": 198,
+              "text": "sample",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "id": "depth",
+          "kind": "plot",
+          "title": "How deep the beam reaches",
+          "caption": "Lower voltage keeps the beam near the surface; light elements let it travel further. A 20 kV EDS analysis of a carbon-rich electrode therefore averages over several micrometres — far more than the surface layer an SE image shows. Drop the voltage when the question is about the surface.",
+          "alt": "Electron range in micrometres against accelerating voltage from 2 to 30 kilovolts, for carbon and for iron. Both rise steeply with voltage; carbon reaches about 4.6 micrometres at 20 kV and iron about 1.6.",
+          "x": {
+            "label": "Accelerating voltage",
+            "unit": "kV",
+            "min": 2,
+            "max": 30,
+            "ticks": [
+              5,
+              10,
+              15,
+              20,
+              25,
+              30
+            ]
+          },
+          "y": {
+            "label": "Electron range",
+            "unit": "µm",
+            "min": 0,
+            "max": 10,
+            "ticks": [
+              0,
+              2,
+              4,
+              6,
+              8,
+              10
+            ]
+          },
+          "series": [
+            {
+              "label": "Carbon (ρ 2.2 g/cm³)",
+              "model": "expr",
+              "y": "0.0276*A*x^1.67/(Z^0.889*rho)",
+              "vars": {
+                "A": 12.011,
+                "Z": 6,
+                "rho": 2.2
+              },
+              "n": 120,
+              "tone": "accent"
+            },
+            {
+              "label": "Iron (ρ 7.87 g/cm³)",
+              "model": "expr",
+              "y": "0.0276*A*x^1.67/(Z^0.889*rho)",
+              "vars": {
+                "A": 55.845,
+                "Z": 26,
+                "rho": 7.87
+              },
+              "n": 120,
+              "tone": "warn"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 20,
+              "y": 4.56,
+              "text": "carbon ≈ 4.6 µm at 20 kV",
+              "dx": -10,
+              "dy": -26,
+              "tone": "accent"
+            },
+            {
+              "x": 20,
+              "y": 1.61,
+              "text": "iron ≈ 1.6 µm",
+              "dx": 10,
+              "dy": 24,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "Kanaya–Okayama electron range, R = 0.0276·A·E^1.67 / (Z^0.889·ρ) µm — an empirical estimate, good to tens of percent.",
+            "Bulk densities of graphite and iron; a porous electrode is less dense, so the beam goes deeper."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.tem",
         "technique.eds",
@@ -169,6 +636,10 @@
         "material.pb",
         "material.pbo2",
         "material.sulfur"
+      ],
+      "equationIds": [
+        "formula.particle_size_from_ssa",
+        "formula.eds_wt_to_at"
       ],
       "materialNotes": {
         "material.silicon": "The record puts particle fracture from a threefold volume change at the centre of the failure mode. SEM is where cracking is seen.",
@@ -232,10 +703,237 @@
         "Not reporting beam-sensitivity when the material is known to be beam-sensitive",
         "Measuring a coating thickness at one point and quoting it without a distribution"
       ],
+      "figures": [
+        {
+          "id": "saed",
+          "kind": "schematic",
+          "title": "Electron diffraction in the TEM",
+          "view": [
+            360,
+            216
+          ],
+          "caption": "Electrons pass through a thin specimen; planes that satisfy the Bragg condition send beams off at 2θ, which land a distance R from the central spot on a screen a camera length L away. Because θ is tiny for electrons, R/L ≈ 2θ and d = λL/R — the camera-constant formula.",
+          "alt": "An electron beam passes down through a thin specimen. A central transmitted beam and two diffracted beams at angle 2 theta reach a screen, making three spots. The distance R between the central and a diffracted spot, and the camera length L from specimen to screen, are marked, with d = lambda L over R.",
+          "shapes": [
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 8,
+              "x2": 180,
+              "y2": 52,
+              "tone": "accent",
+              "arrow": "end",
+              "w": 3
+            },
+            {
+              "t": "text",
+              "x": 190,
+              "y": 24,
+              "text": "electron beam",
+              "tone": "accent"
+            },
+            {
+              "t": "rect",
+              "x": 130,
+              "y": 54,
+              "w": 100,
+              "h": 6,
+              "tone": "text",
+              "fill": true,
+              "r": 1
+            },
+            {
+              "t": "text",
+              "x": 236,
+              "y": 50,
+              "text": "thin specimen"
+            },
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 60,
+              "x2": 180,
+              "y2": 178,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 60,
+              "x2": 110,
+              "y2": 178,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 60,
+              "x2": 250,
+              "y2": 178,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "arc",
+              "cx": 180,
+              "cy": 60,
+              "r": 34,
+              "a1": 270,
+              "a2": 300.7,
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 185,
+              "y": 116,
+              "text": "2θ"
+            },
+            {
+              "t": "line",
+              "x1": 60,
+              "y1": 184,
+              "x2": 300,
+              "y2": 184,
+              "tone": "muted",
+              "w": 3
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  110,
+                  184
+                ],
+                [
+                  250,
+                  184
+                ]
+              ],
+              "tone": "warn",
+              "r": 5
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  180,
+                  184
+                ]
+              ],
+              "tone": "accent",
+              "r": 5
+            },
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 198,
+              "x2": 250,
+              "y2": 198,
+              "tone": "text",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 215,
+              "y": 213,
+              "text": "R",
+              "size": "m",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 334,
+              "y1": 60,
+              "x2": 334,
+              "y2": 184,
+              "tone": "text",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 342,
+              "y": 128,
+              "text": "L",
+              "size": "m"
+            },
+            {
+              "t": "text",
+              "x": 24,
+              "y": 110,
+              "text": "d = λL / R",
+              "size": "m",
+              "tone": "accent",
+              "weight": "bold"
+            },
+            {
+              "t": "text",
+              "x": 60,
+              "y": 206,
+              "text": "screen",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "id": "fringes",
+          "kind": "plot",
+          "title": "Measuring a spacing from lattice fringes",
+          "caption": "Measure across many fringes and divide: ten periods over 3.52 nm gives d = 0.352 nm, the anatase (101) spacing in the SAED worked example. One period read by eye is far less precise, and fringes appear only when the crystal is tilted so that those planes diffract.",
+          "alt": "An intensity profile drawn across lattice fringes in a high-resolution image: a regular wave with ten periods spanning 3.52 nanometres, shaded.",
+          "x": {
+            "label": "Distance along the profile",
+            "unit": "nm",
+            "min": 0,
+            "max": 4,
+            "ticks": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "y": {
+            "label": "Image intensity",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.0
+          },
+          "series": [
+            {
+              "label": "Profile across the fringes",
+              "model": "expr",
+              "y": "0.35 + 0.25*cos(2*PI*x/d)",
+              "vars": {
+                "d": 0.352
+              },
+              "n": 800,
+              "tone": "accent"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 0,
+              "x2": 3.52,
+              "text": "10 periods = 3.52 nm",
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Ideal sinusoidal contrast with a period of 0.352 nm. Real fringe contrast depends on thickness, focus and tilt, and the image scale must be calibrated before a fringe spacing is a lattice spacing."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.sem",
         "technique.xrd",
         "technique.eds"
+      ],
+      "equationIds": [
+        "formula.saed_d_spacing",
+        "formula.scherrer_crystallite_size"
       ]
     },
     {
@@ -289,11 +987,276 @@
         "Reading a carbon map on a carbon-coated sample as the material's carbon",
         "Using a point spectrum on a particle smaller than the interaction volume"
       ],
+      "figures": [
+        {
+          "id": "xray",
+          "kind": "schematic",
+          "title": "Where a characteristic X-ray comes from",
+          "view": [
+            360,
+            206
+          ],
+          "caption": "The beam knocks an electron out of an inner (K) shell; an electron from the next shell (L) drops into the vacancy and the energy difference leaves as an X-ray. Those shell energies belong to one element, so the X-ray's energy says which element emitted it — the basis of EDS.",
+          "alt": "An atom drawn as a nucleus with two shells, K and L. An incident electron arrives and ejects a K electron, leaving a vacancy; an L electron drops into it, and a K alpha X-ray leaves the atom.",
+          "shapes": [
+            {
+              "t": "circle",
+              "cx": 120,
+              "cy": 100,
+              "r": 8,
+              "tone": "text",
+              "fill": true
+            },
+            {
+              "t": "circle",
+              "cx": 120,
+              "cy": 100,
+              "r": 32,
+              "tone": "muted"
+            },
+            {
+              "t": "circle",
+              "cx": 120,
+              "cy": 100,
+              "r": 60,
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 98,
+              "y": 80,
+              "text": "K",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 66,
+              "y": 54,
+              "text": "L",
+              "tone": "muted"
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  88,
+                  100
+                ]
+              ],
+              "tone": "text",
+              "r": 5
+            },
+            {
+              "t": "circle",
+              "cx": 152,
+              "cy": 100,
+              "r": 6,
+              "tone": "danger",
+              "dash": true
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  120,
+                  40
+                ],
+                [
+                  60,
+                  100
+                ],
+                [
+                  120,
+                  160
+                ]
+              ],
+              "tone": "text",
+              "r": 5
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  172,
+                  70
+                ]
+              ],
+              "tone": "warn",
+              "r": 5
+            },
+            {
+              "t": "line",
+              "x1": 168,
+              "y1": 76,
+              "x2": 157,
+              "y2": 93,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 14,
+              "y1": 184,
+              "x2": 144,
+              "y2": 106,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 8,
+              "y": 200,
+              "text": "incident electron",
+              "tone": "accent"
+            },
+            {
+              "t": "line",
+              "x1": 158,
+              "y1": 106,
+              "x2": 212,
+              "y2": 150,
+              "tone": "danger",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 208,
+              "y": 168,
+              "text": "ejected K electron",
+              "tone": "danger"
+            },
+            {
+              "t": "wave",
+              "x1": 180,
+              "y1": 62,
+              "x2": 262,
+              "y2": 26,
+              "tone": "alt",
+              "amp": 4,
+              "cycles": 4,
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 268,
+              "y": 30,
+              "text": "Kα X-ray",
+              "tone": "alt"
+            },
+            {
+              "t": "text",
+              "x": 186,
+              "y": 92,
+              "text": "L → K",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "id": "spectrum",
+          "kind": "plot",
+          "title": "What a spectrum looks like",
+          "caption": "Each element gives peaks at fixed energies, and identification is the robust part. Quantification is not: the light-element peaks sit on a steep background at low energy, crowd together (C, O and Fe L within half a keV), and are partly absorbed on their way out — which is why oxygen contents carry large uncertainties.",
+          "alt": "An EDS spectrum of counts against energy from 0 to 8 keV for an iron oxide: crowded peaks below 1 keV for carbon, oxygen and iron L, and separate iron K alpha and K beta peaks near 6.4 and 7.1 keV, on a broad background.",
+          "x": {
+            "label": "X-ray energy",
+            "unit": "keV",
+            "min": 0,
+            "max": 8,
+            "ticks": [
+              0,
+              2,
+              4,
+              6,
+              8
+            ]
+          },
+          "y": {
+            "label": "Counts",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.25
+          },
+          "series": [
+            {
+              "label": "Iron oxide on carbon tape",
+              "model": "peaks",
+              "peaks": [
+                [
+                  0.277,
+                  0.35,
+                  0.07
+                ],
+                [
+                  0.525,
+                  0.9,
+                  0.075
+                ],
+                [
+                  0.705,
+                  0.3,
+                  0.08
+                ],
+                [
+                  6.404,
+                  0.75,
+                  0.14
+                ],
+                [
+                  7.058,
+                  0.11,
+                  0.15
+                ]
+              ],
+              "base": "0.05*x*exp(-x/2.5)",
+              "n": 1600,
+              "tone": "accent"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 0.15,
+              "x2": 0.85,
+              "text": "C, O, Fe L",
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0.525,
+              "y": 0.9,
+              "text": "O Kα",
+              "dx": 60,
+              "dy": 12
+            },
+            {
+              "x": 6.404,
+              "y": 0.75,
+              "text": "Fe Kα",
+              "dx": -8,
+              "dy": -12
+            },
+            {
+              "x": 7.058,
+              "y": 0.13,
+              "text": "Fe Kβ",
+              "dx": 4,
+              "dy": -24
+            }
+          ],
+          "assumptions": [
+            "Line energies are textbook values (C Kα 0.277, O Kα 0.525, Fe Lα 0.705, Fe Kα 6.40, Fe Kβ 7.06 keV); heights, widths and the background are chosen for clarity."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.sem",
         "technique.tem",
         "technique.xps",
         "technique.icp"
+      ],
+      "equationIds": [
+        "formula.eds_wt_to_at"
       ]
     },
     {
@@ -351,10 +1314,331 @@
         "Quoting a pore size without naming the model that produced it",
         "Explaining a capacitance difference by a BET-area difference alone"
       ],
+      "figures": [
+        {
+          "id": "adsorption",
+          "kind": "schematic",
+          "title": "Gas adsorbing on a porous solid",
+          "caption": "At 77 K, nitrogen molecules settle on the surface — first as a single layer, then as more layers. A narrow micropore fills completely at very low pressure; a wider mesopore coats its walls first and fills later. The amount needed for one complete layer (the monolayer) is what the BET calculation turns into an area.",
+          "alt": "A cross-section of a solid surface with a narrow slit-shaped micropore and a wider mesopore. Gas molecules form a single layer along the flat surface, fill the micropore completely, and coat the walls of the mesopore.",
+          "shapes": [
+            {
+              "t": "path",
+              "d": "M10,120 L80,120 L80,190 L96,190 L96,120 L170,120 L170,180 L250,180 L250,120 L350,120 L350,198 L10,198 Z",
+              "tone": "muted",
+              "fill": true
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  16,
+                  113
+                ],
+                [
+                  30,
+                  113
+                ],
+                [
+                  44,
+                  113
+                ],
+                [
+                  58,
+                  113
+                ],
+                [
+                  72,
+                  113
+                ],
+                [
+                  104,
+                  113
+                ],
+                [
+                  118,
+                  113
+                ],
+                [
+                  132,
+                  113
+                ],
+                [
+                  146,
+                  113
+                ],
+                [
+                  160,
+                  113
+                ],
+                [
+                  258,
+                  113
+                ],
+                [
+                  272,
+                  113
+                ],
+                [
+                  286,
+                  113
+                ],
+                [
+                  300,
+                  113
+                ],
+                [
+                  314,
+                  113
+                ],
+                [
+                  328,
+                  113
+                ],
+                [
+                  342,
+                  113
+                ]
+              ],
+              "tone": "accent"
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  88,
+                  127
+                ],
+                [
+                  88,
+                  140
+                ],
+                [
+                  88,
+                  153
+                ],
+                [
+                  88,
+                  166
+                ],
+                [
+                  88,
+                  179
+                ]
+              ],
+              "tone": "accent"
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  177,
+                  128
+                ],
+                [
+                  177,
+                  142
+                ],
+                [
+                  177,
+                  156
+                ],
+                [
+                  177,
+                  170
+                ],
+                [
+                  243,
+                  128
+                ],
+                [
+                  243,
+                  142
+                ],
+                [
+                  243,
+                  156
+                ],
+                [
+                  243,
+                  170
+                ],
+                [
+                  190,
+                  173
+                ],
+                [
+                  203,
+                  173
+                ],
+                [
+                  216,
+                  173
+                ],
+                [
+                  229,
+                  173
+                ]
+              ],
+              "tone": "accent"
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  200,
+                  30
+                ],
+                [
+                  246,
+                  46
+                ],
+                [
+                  296,
+                  30
+                ],
+                [
+                  330,
+                  54
+                ],
+                [
+                  150,
+                  40
+                ]
+              ],
+              "tone": "muted",
+              "r": 3
+            },
+            {
+              "t": "text",
+              "x": 14,
+              "y": 24,
+              "text": "N₂ at 77 K"
+            },
+            {
+              "t": "line",
+              "x1": 88,
+              "y1": 117,
+              "x2": 88,
+              "y2": 72,
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 20,
+              "y": 66,
+              "text": "micropore: fills at low P/P₀"
+            },
+            {
+              "t": "text",
+              "x": 270,
+              "y": 104,
+              "text": "monolayer",
+              "tone": "accent"
+            },
+            {
+              "t": "text",
+              "x": 210,
+              "y": 86,
+              "text": "mesopore: walls first",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 210,
+              "y1": 90,
+              "x2": 210,
+              "y2": 117,
+              "tone": "text"
+            }
+          ]
+        },
+        {
+          "id": "isotherms",
+          "kind": "plot",
+          "title": "Two isotherm shapes",
+          "caption": "The shape says more than the number. A microporous solid (type I) fills almost entirely below P/P₀ ≈ 0.05, where the BET model assumes a monolayer is still forming — so for such materials the BET area is a comparative figure. The classic 0.05–0.30 fitting range was made for type II isotherms like the other curve.",
+          "alt": "Amount adsorbed against relative pressure from 0 to 0.9. A type I curve rises steeply below 0.05 and then flattens; a type II curve rises gently, bends, and climbs again at high pressure. The range 0.05 to 0.30 is shaded.",
+          "x": {
+            "label": "Relative pressure P/P₀",
+            "min": 0,
+            "max": 0.9,
+            "ticks": [
+              0,
+              0.2,
+              0.4,
+              0.6,
+              0.8
+            ]
+          },
+          "y": {
+            "label": "Amount adsorbed",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.35
+          },
+          "series": [
+            {
+              "label": "Type I — microporous",
+              "model": "expr",
+              "y": "0.95*K*x/(1 + K*x) + 0.05*x",
+              "vars": {
+                "K": 400
+              },
+              "n": 500,
+              "tone": "accent"
+            },
+            {
+              "label": "Type II — non-porous",
+              "model": "expr",
+              "y": "Vm*c*x/((1 - x)*(1 - x + c*x))",
+              "vars": {
+                "Vm": 0.12,
+                "c": 80
+              },
+              "n": 500,
+              "tone": "warn"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 0.05,
+              "x2": 0.3,
+              "text": "classic BET range",
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 0.6,
+              "y": 0.98,
+              "text": "type I: micropores full",
+              "dx": 0,
+              "dy": -14,
+              "tone": "accent"
+            },
+            {
+              "x": 0.5,
+              "y": 0.237,
+              "text": "type II: layers build up",
+              "dx": 0,
+              "dy": -40,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "Type I from the Langmuir equation and type II from the BET equation, with constants chosen for clarity; real materials often mix the two, and many show hysteresis."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.particle_size",
         "technique.sem",
         "material.hard_carbon"
+      ],
+      "equationIds": [
+        "formula.bet_surface_area",
+        "formula.particle_size_from_ssa"
       ],
       "materialNotes": {
         "material.hard_carbon": "The record attributes part of the capacity to filling of CLOSED pores — which is precisely the porosity BET cannot see, since nitrogen cannot enter them. A useful case of a technique whose limitation is the point."
@@ -413,12 +1697,282 @@
         "Attributing a change to the material when it was caused by laser heating",
         "Treating band intensity as concentration without calibration"
       ],
+      "figures": [
+        {
+          "id": "scattering",
+          "kind": "schematic",
+          "title": "What a Raman shift is",
+          "view": [
+            360,
+            206
+          ],
+          "caption": "Laser light lifts the molecule to a short-lived virtual state. Almost all of it comes back at the same energy (Rayleigh). A tiny fraction comes back with less energy, having left one quantum of vibration behind (Stokes) — that energy difference is the Raman shift, and it is a property of the vibration, not of the laser.",
+          "alt": "An energy-level diagram with a ground level, a first vibrational level and a dashed virtual level. Three processes: Rayleigh scattering returning to the ground level, Stokes scattering ending on the vibrational level, and anti-Stokes scattering starting from it.",
+          "shapes": [
+            {
+              "t": "line",
+              "x1": 70,
+              "y1": 176,
+              "x2": 350,
+              "y2": 176,
+              "tone": "text",
+              "w": 2
+            },
+            {
+              "t": "line",
+              "x1": 70,
+              "y1": 150,
+              "x2": 350,
+              "y2": 150,
+              "tone": "muted"
+            },
+            {
+              "t": "line",
+              "x1": 70,
+              "y1": 46,
+              "x2": 350,
+              "y2": 46,
+              "tone": "muted",
+              "dash": true
+            },
+            {
+              "t": "text",
+              "x": 8,
+              "y": 181,
+              "text": "v = 0"
+            },
+            {
+              "t": "text",
+              "x": 8,
+              "y": 155,
+              "text": "v = 1"
+            },
+            {
+              "t": "text",
+              "x": 8,
+              "y": 51,
+              "text": "virtual"
+            },
+            {
+              "t": "line",
+              "x1": 100,
+              "y1": 176,
+              "x2": 100,
+              "y2": 49,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 118,
+              "y1": 48,
+              "x2": 118,
+              "y2": 173,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 109,
+              "y": 32,
+              "text": "Rayleigh",
+              "anchor": "middle",
+              "tone": "accent"
+            },
+            {
+              "t": "line",
+              "x1": 190,
+              "y1": 176,
+              "x2": 190,
+              "y2": 49,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 208,
+              "y1": 48,
+              "x2": 208,
+              "y2": 147,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 199,
+              "y": 32,
+              "text": "Stokes",
+              "anchor": "middle",
+              "tone": "warn"
+            },
+            {
+              "t": "line",
+              "x1": 280,
+              "y1": 150,
+              "x2": 280,
+              "y2": 49,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 298,
+              "y1": 48,
+              "x2": 298,
+              "y2": 173,
+              "tone": "alt",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 289,
+              "y": 32,
+              "text": "anti-Stokes",
+              "anchor": "middle",
+              "tone": "alt"
+            },
+            {
+              "t": "line",
+              "x1": 226,
+              "y1": 150,
+              "x2": 226,
+              "y2": 176,
+              "tone": "text",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 198,
+              "text": "Raman shift = the vibration energy",
+              "anchor": "middle"
+            }
+          ]
+        },
+        {
+          "id": "carbons",
+          "kind": "plot",
+          "title": "Two carbons, two spectra",
+          "caption": "Narrow D and G bands with a clear 2D band mean graphitic order; broad, overlapping D and G bands with no clear 2D band mean a disordered carbon such as a hard carbon. The I_D/I_G ratio from band AREAS feeds the crystallite-size relation — which holds only on the graphitic side.",
+          "alt": "Raman intensity against Raman shift from 1000 to 3000 per centimetre. A graphitic carbon shows a small D band near 1350, a sharp G band near 1580 and a 2D band near 2700. A disordered carbon shows broad, overlapping D and G bands and almost nothing near 2700.",
+          "x": {
+            "label": "Raman shift",
+            "unit": "cm⁻¹",
+            "min": 1000,
+            "max": 3000,
+            "ticks": [
+              1000,
+              1500,
+              2000,
+              2500,
+              3000
+            ]
+          },
+          "y": {
+            "label": "Intensity",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Graphitic carbon",
+              "model": "peaks",
+              "peaks": [
+                [
+                  1350,
+                  0.25,
+                  45
+                ],
+                [
+                  1582,
+                  1.0,
+                  22
+                ],
+                [
+                  2700,
+                  0.55,
+                  55
+                ]
+              ],
+              "base": 0.02,
+              "n": 900,
+              "tone": "accent"
+            },
+            {
+              "label": "Disordered (hard) carbon",
+              "model": "peaks",
+              "peaks": [
+                [
+                  1345,
+                  0.82,
+                  190
+                ],
+                [
+                  1595,
+                  0.9,
+                  85
+                ],
+                [
+                  2850,
+                  0.08,
+                  350
+                ]
+              ],
+              "base": 0.02,
+              "n": 600,
+              "tone": "warn"
+            }
+          ],
+          "marks": [
+            {
+              "x": 1350,
+              "tone": "muted"
+            },
+            {
+              "x": 1582,
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 1582,
+              "y": 1.02,
+              "text": "G",
+              "dx": 12,
+              "dy": 4,
+              "tone": "accent"
+            },
+            {
+              "x": 1350,
+              "y": 0.84,
+              "text": "D",
+              "dx": -12,
+              "dy": -6,
+              "tone": "warn"
+            },
+            {
+              "x": 2700,
+              "y": 0.57,
+              "text": "2D",
+              "dx": 0,
+              "dy": -14,
+              "tone": "accent"
+            }
+          ],
+          "assumptions": [
+            "Band positions of sp² carbon with 532 nm excitation — the D and 2D bands shift with laser wavelength; widths and heights chosen for clarity."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.xrd",
         "technique.ftir",
         "technique.xps",
         "material.hard_carbon",
         "material.graphite"
+      ],
+      "equationIds": [
+        "formula.raman_shift",
+        "formula.raman_crystallite_la"
       ],
       "materialNotes": {
         "material.hard_carbon": "The record states that behaviour varies strongly with precursor and pyrolysis temperature. The D and G band ratio is the standard probe of that disorder — though it is a fingerprint, not a measure of capacity.",
@@ -478,6 +2032,299 @@
         "Fitting many components until the residual is small and presenting that as identification",
         "Comparing surface compositions of samples transferred under different conditions"
       ],
+      "figures": [
+        {
+          "id": "photoemission",
+          "kind": "schematic",
+          "title": "Photoemission, as an energy balance",
+          "caption": "An X-ray photon of energy hν frees a core electron. Part of the energy pays its binding energy (measured from the Fermi level), part the work function φ to leave, and the rest is the kinetic energy the analyser measures — so E_B = hν − E_K − φ.",
+          "alt": "An energy-level diagram with a core level at the bottom, the Fermi level above it and a dashed vacuum level above that. An X-ray photon lifts a core electron out; the binding energy spans core level to Fermi level, the work function spans Fermi to vacuum level, and the kinetic energy lies above the vacuum level.",
+          "shapes": [
+            {
+              "t": "line",
+              "x1": 40,
+              "y1": 186,
+              "x2": 200,
+              "y2": 186,
+              "tone": "text",
+              "w": 2
+            },
+            {
+              "t": "text",
+              "x": 208,
+              "y": 191,
+              "text": "core level"
+            },
+            {
+              "t": "line",
+              "x1": 40,
+              "y1": 120,
+              "x2": 200,
+              "y2": 120,
+              "tone": "muted",
+              "w": 2
+            },
+            {
+              "t": "text",
+              "x": 208,
+              "y": 125,
+              "text": "Fermi level"
+            },
+            {
+              "t": "line",
+              "x1": 40,
+              "y1": 96,
+              "x2": 200,
+              "y2": 96,
+              "tone": "muted",
+              "dash": true
+            },
+            {
+              "t": "text",
+              "x": 208,
+              "y": 101,
+              "text": "vacuum level"
+            },
+            {
+              "t": "wave",
+              "x1": 10,
+              "y1": 146,
+              "x2": 84,
+              "y2": 182,
+              "tone": "alt",
+              "amp": 3,
+              "cycles": 4,
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 10,
+              "y": 140,
+              "text": "hν",
+              "size": "m",
+              "tone": "alt"
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  90,
+                  186
+                ]
+              ],
+              "tone": "accent",
+              "r": 5
+            },
+            {
+              "t": "line",
+              "x1": 90,
+              "y1": 182,
+              "x2": 90,
+              "y2": 32,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 98,
+              "y": 26,
+              "text": "photoelectron",
+              "tone": "accent"
+            },
+            {
+              "t": "line",
+              "x1": 126,
+              "y1": 186,
+              "x2": 126,
+              "y2": 121,
+              "tone": "warn",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 132,
+              "y": 160,
+              "text": "E_B",
+              "tone": "warn"
+            },
+            {
+              "t": "line",
+              "x1": 150,
+              "y1": 120,
+              "x2": 150,
+              "y2": 97,
+              "tone": "muted",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 156,
+              "y": 114,
+              "text": "φ"
+            },
+            {
+              "t": "line",
+              "x1": 174,
+              "y1": 96,
+              "x2": 174,
+              "y2": 33,
+              "tone": "accent",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 68,
+              "text": "E_K",
+              "tone": "accent"
+            },
+            {
+              "t": "text",
+              "x": 208,
+              "y": 44,
+              "text": "E_B = hν − E_K − φ",
+              "size": "m",
+              "tone": "accent",
+              "weight": "bold"
+            }
+          ]
+        },
+        {
+          "id": "c1s",
+          "kind": "plot",
+          "title": "A carbon 1s region, fitted",
+          "caption": "A fitted envelope is a model, not a measurement: several sets of components can reproduce the same curve. State the constraints (line shape, widths, background) and the charge reference, and check assignments against another technique. Binding energy increases to the left, by convention.",
+          "alt": "A carbon 1s spectrum from 292 to 282 electronvolts, plotted with binding energy decreasing to the right. A main component at 284.8 for C–C, with smaller components at about 286.3, 287.8 and 289.0 for C–O, C=O and O–C=O, and their sum as the envelope.",
+          "x": {
+            "label": "Binding energy",
+            "unit": "eV",
+            "min": 282,
+            "max": 292,
+            "reverse": true,
+            "ticks": [
+              282,
+              284,
+              286,
+              288,
+              290,
+              292
+            ]
+          },
+          "y": {
+            "label": "Intensity",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Envelope (sum)",
+              "model": "peaks",
+              "peaks": [
+                [
+                  284.8,
+                  1.0,
+                  1.2
+                ],
+                [
+                  286.3,
+                  0.35,
+                  1.3
+                ],
+                [
+                  287.8,
+                  0.15,
+                  1.3
+                ],
+                [
+                  289.0,
+                  0.12,
+                  1.3
+                ]
+              ],
+              "base": 0.03,
+              "n": 700,
+              "tone": "accent"
+            },
+            {
+              "label": "C–C / C–H",
+              "model": "peaks",
+              "peaks": [
+                [
+                  284.8,
+                  1.0,
+                  1.2
+                ]
+              ],
+              "base": 0.03,
+              "n": 500,
+              "tone": "muted",
+              "dash": true
+            },
+            {
+              "label": "C–O",
+              "model": "peaks",
+              "peaks": [
+                [
+                  286.3,
+                  0.35,
+                  1.3
+                ]
+              ],
+              "base": 0.03,
+              "n": 500,
+              "tone": "warn",
+              "dash": true
+            },
+            {
+              "label": "C=O and O–C=O",
+              "model": "peaks",
+              "peaks": [
+                [
+                  287.8,
+                  0.15,
+                  1.3
+                ],
+                [
+                  289.0,
+                  0.12,
+                  1.3
+                ]
+              ],
+              "base": 0.03,
+              "n": 500,
+              "tone": "alt",
+              "dash": true
+            }
+          ],
+          "annotations": [
+            {
+              "x": 284.8,
+              "y": 1.03,
+              "text": "284.8",
+              "dx": -14,
+              "dy": 2
+            },
+            {
+              "x": 286.3,
+              "y": 0.38,
+              "text": "C–O",
+              "dx": -4,
+              "dy": -18,
+              "tone": "warn"
+            },
+            {
+              "x": 288.6,
+              "y": 0.2,
+              "text": "C=O, O–C=O",
+              "dx": 4,
+              "dy": -18,
+              "tone": "alt"
+            }
+          ],
+          "assumptions": [
+            "Component positions typical after referencing adventitious C 1s to 284.8 eV; widths and areas chosen for clarity."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.eds",
         "technique.raman",
@@ -486,6 +2333,9 @@
         "material.na_metal",
         "material.lto",
         "material.nmc111"
+      ],
+      "equationIds": [
+        "formula.xps_binding_energy"
       ],
       "materialNotes": {
         "material.li_metal": "The record makes the interphase the whole story. XPS is the standard surface probe of what that layer is made of — on a sample that must never meet air between the glovebox and the instrument.",
@@ -546,13 +2396,288 @@
         "Reading a small mass change that is within the buoyancy artefact",
         "Reporting a composition split from overlapping loss steps as if the split were resolved"
       ],
+      "figures": [
+        {
+          "id": "instrument",
+          "kind": "schematic",
+          "title": "Inside a thermogravimetric analyser",
+          "view": [
+            360,
+            210
+          ],
+          "caption": "A sample in a small crucible hangs from a microbalance inside a furnace, under a flowing purge gas, while a thermocouple next to it records the temperature. The instrument logs mass against temperature or time — and the gas (air or an inert one) decides which reactions can happen at all.",
+          "alt": "A microbalance at the top with a wire hanging a crucible into a furnace. Purge gas flows in on one side and out on the other, and a thermocouple sits under the crucible.",
+          "shapes": [
+            {
+              "t": "rect",
+              "x": 110,
+              "y": 8,
+              "w": 140,
+              "h": 34,
+              "tone": "text",
+              "label": "microbalance"
+            },
+            {
+              "t": "text",
+              "x": 258,
+              "y": 30,
+              "text": "mass vs T"
+            },
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 42,
+              "x2": 180,
+              "y2": 112,
+              "tone": "text"
+            },
+            {
+              "t": "rect",
+              "x": 100,
+              "y": 66,
+              "w": 160,
+              "h": 118,
+              "tone": "warn",
+              "r": 8
+            },
+            {
+              "t": "text",
+              "x": 266,
+              "y": 150,
+              "text": "furnace",
+              "tone": "warn"
+            },
+            {
+              "t": "path",
+              "d": "M162,112 L198,112 L194,134 L166,134 Z",
+              "tone": "text",
+              "fill": true
+            },
+            {
+              "t": "line",
+              "x1": 20,
+              "y1": 150,
+              "x2": 98,
+              "y2": 150,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 14,
+              "y": 142,
+              "text": "purge gas in",
+              "tone": "accent"
+            },
+            {
+              "t": "line",
+              "x1": 262,
+              "y1": 90,
+              "x2": 340,
+              "y2": 90,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 270,
+              "y": 82,
+              "text": "gas out",
+              "tone": "accent"
+            },
+            {
+              "t": "line",
+              "x1": 180,
+              "y1": 200,
+              "x2": 180,
+              "y2": 142,
+              "tone": "danger"
+            },
+            {
+              "t": "text",
+              "x": 188,
+              "y": 204,
+              "text": "thermocouple",
+              "tone": "danger"
+            }
+          ]
+        },
+        {
+          "id": "lfp",
+          "kind": "plot",
+          "title": "Carbon-coated LiFePO₄, in air and in argon",
+          "caption": "In air, LiFePO₄ gains mass as it oxidises while its carbon coating burns off, and the two overlap — only the final plateau can be used, corrected for the oxidation gain (the TGA worked example does this). In argon neither happens. The atmosphere has to be reported with every TGA result.",
+          "alt": "Mass as a percentage of the dried mass against temperature from 30 to 800 °C. In air the curve dips slightly as water leaves, rises to about 103.6 percent between 350 and 480 °C, falls back as carbon burns, and ends at 102.0 percent. In argon it stays just below 100 percent.",
+          "x": {
+            "label": "Temperature",
+            "unit": "°C",
+            "min": 30,
+            "max": 800,
+            "ticks": [
+              100,
+              300,
+              500,
+              700
+            ]
+          },
+          "y": {
+            "label": "Mass",
+            "unit": "% of dried mass",
+            "min": 99,
+            "max": 104.4,
+            "ticks": [
+              99,
+              100,
+              101,
+              102,
+              103,
+              104
+            ]
+          },
+          "series": [
+            {
+              "label": "In air",
+              "model": "points",
+              "points": [
+                [
+                  30,
+                  100.4
+                ],
+                [
+                  100,
+                  100.15
+                ],
+                [
+                  150,
+                  100.0
+                ],
+                [
+                  300,
+                  100.0
+                ],
+                [
+                  350,
+                  100.4
+                ],
+                [
+                  400,
+                  101.4
+                ],
+                [
+                  450,
+                  103.2
+                ],
+                [
+                  480,
+                  103.6
+                ],
+                [
+                  510,
+                  103.0
+                ],
+                [
+                  550,
+                  102.3
+                ],
+                [
+                  600,
+                  102.05
+                ],
+                [
+                  700,
+                  102.0
+                ],
+                [
+                  800,
+                  102.0
+                ]
+              ],
+              "smooth": true,
+              "tone": "accent"
+            },
+            {
+              "label": "In argon",
+              "model": "points",
+              "points": [
+                [
+                  30,
+                  100.4
+                ],
+                [
+                  100,
+                  100.15
+                ],
+                [
+                  150,
+                  100.0
+                ],
+                [
+                  400,
+                  99.9
+                ],
+                [
+                  600,
+                  99.8
+                ],
+                [
+                  800,
+                  99.7
+                ]
+              ],
+              "smooth": true,
+              "tone": "muted",
+              "dash": true
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 102.0,
+              "text": "final 102.0%",
+              "tone": "accent",
+              "below": true
+            }
+          ],
+          "annotations": [
+            {
+              "x": 450,
+              "y": 103.2,
+              "text": "oxidation gain",
+              "dx": -12,
+              "dy": -4,
+              "tone": "accent"
+            },
+            {
+              "x": 550,
+              "y": 102.3,
+              "text": "carbon burns",
+              "dx": 12,
+              "dy": -26,
+              "tone": "warn"
+            },
+            {
+              "x": 100,
+              "y": 100.15,
+              "text": "water",
+              "dx": 6,
+              "dy": -22
+            }
+          ],
+          "assumptions": [
+            "Shape sketched for a carbon-coated LiFePO₄ ending at the 102.0% of the TGA worked example; step temperatures depend on heating rate, particle size and the carbon."
+          ]
+        }
+      ],
       "relatedIds": [
+        "technique.dsc",
         "technique.ftir",
         "technique.eds",
         "material.pba_nafe",
         "material.lifepo4",
         "material.ntp",
         "material.sulfur"
+      ],
+      "equationIds": [
+        "formula.tga_carbon_content"
       ],
       "materialNotes": {
         "material.pba_nafe": "The record states that real frameworks contain vacancies and coordinated water, so the formula unit in the denominator of the theoretical capacity is usually not the one in the beaker. TGA is how the water content is measured.",
@@ -613,6 +2738,266 @@
         "Reading adsorbed water as a sample feature",
         "Quantifying from band height without a calibration"
       ],
+      "figures": [
+        {
+          "id": "interferometer",
+          "kind": "schematic",
+          "title": "A Michelson interferometer",
+          "view": [
+            360,
+            206
+          ],
+          "caption": "The beamsplitter sends infrared light to a fixed and a moving mirror; when the beams recombine they interfere, by an amount that depends on the mirror position. The detector records that interference pattern, and a Fourier transform turns it into a spectrum — every wavelength measured at once.",
+          "alt": "An infrared source sends light to a diagonal beamsplitter. One beam goes up to a fixed mirror, the other right to a mirror that moves back and forth. The recombined beam goes down through the sample to a detector.",
+          "shapes": [
+            {
+              "t": "rect",
+              "x": 8,
+              "y": 84,
+              "w": 80,
+              "h": 32,
+              "tone": "warn",
+              "label": "IR source"
+            },
+            {
+              "t": "line",
+              "x1": 88,
+              "y1": 100,
+              "x2": 160,
+              "y2": 100,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 152,
+              "y1": 116,
+              "x2": 186,
+              "y2": 84,
+              "tone": "text",
+              "w": 3
+            },
+            {
+              "t": "text",
+              "x": 64,
+              "y": 146,
+              "text": "beamsplitter"
+            },
+            {
+              "t": "line",
+              "x1": 150,
+              "y1": 133,
+              "x2": 158,
+              "y2": 117,
+              "tone": "text"
+            },
+            {
+              "t": "line",
+              "x1": 148,
+              "y1": 22,
+              "x2": 192,
+              "y2": 22,
+              "tone": "text",
+              "w": 4
+            },
+            {
+              "t": "text",
+              "x": 198,
+              "y": 27,
+              "text": "fixed mirror"
+            },
+            {
+              "t": "line",
+              "x1": 170,
+              "y1": 92,
+              "x2": 170,
+              "y2": 27,
+              "tone": "warn",
+              "arrow": "both"
+            },
+            {
+              "t": "line",
+              "x1": 178,
+              "y1": 100,
+              "x2": 296,
+              "y2": 100,
+              "tone": "warn",
+              "arrow": "both"
+            },
+            {
+              "t": "line",
+              "x1": 302,
+              "y1": 78,
+              "x2": 302,
+              "y2": 122,
+              "tone": "text",
+              "w": 4
+            },
+            {
+              "t": "line",
+              "x1": 306,
+              "y1": 134,
+              "x2": 346,
+              "y2": 134,
+              "tone": "text",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 354,
+              "y": 70,
+              "text": "moving mirror",
+              "anchor": "end"
+            },
+            {
+              "t": "line",
+              "x1": 170,
+              "y1": 108,
+              "x2": 170,
+              "y2": 146,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 140,
+              "y": 148,
+              "w": 60,
+              "h": 12,
+              "tone": "accent",
+              "fill": true,
+              "r": 2
+            },
+            {
+              "t": "text",
+              "x": 206,
+              "y": 158,
+              "text": "sample",
+              "tone": "accent"
+            },
+            {
+              "t": "line",
+              "x1": 170,
+              "y1": 160,
+              "x2": 170,
+              "y2": 174,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 126,
+              "y": 176,
+              "w": 88,
+              "h": 26,
+              "tone": "text",
+              "label": "detector"
+            }
+          ]
+        },
+        {
+          "id": "groups",
+          "kind": "plot",
+          "title": "Where functional groups absorb",
+          "caption": "Wavenumber decreases to the right, by convention. A band inside a group-frequency region suggests a functional group; it does not identify a compound — the fingerprint region below about 1500 cm⁻¹, compared with a reference spectrum, does that. In absorbance mode the same bands point up.",
+          "alt": "A transmittance spectrum from 4000 to 500 per centimetre with dips: a broad O–H band near 3350, C–H bands near 2900, a strong C=O band near 1730 and several bands in the fingerprint region, each region shaded.",
+          "x": {
+            "label": "Wavenumber",
+            "unit": "cm⁻¹",
+            "min": 500,
+            "max": 4000,
+            "reverse": true,
+            "ticks": [
+              4000,
+              3000,
+              2000,
+              1000
+            ]
+          },
+          "y": {
+            "label": "Transmittance",
+            "unit": "a.u.",
+            "min": 0.35,
+            "max": 1.22
+          },
+          "series": [
+            {
+              "label": "A hypothetical organic surface species",
+              "model": "peaks",
+              "peaks": [
+                [
+                  3350,
+                  0.35,
+                  350
+                ],
+                [
+                  2930,
+                  0.25,
+                  60
+                ],
+                [
+                  2860,
+                  0.15,
+                  50
+                ],
+                [
+                  1730,
+                  0.55,
+                  40
+                ],
+                [
+                  1240,
+                  0.3,
+                  60
+                ],
+                [
+                  1100,
+                  0.35,
+                  70
+                ],
+                [
+                  820,
+                  0.1,
+                  25
+                ]
+              ],
+              "base": 1.0,
+              "invert": true,
+              "n": 1400,
+              "tone": "accent"
+            }
+          ],
+          "bands": [
+            {
+              "x1": 3200,
+              "x2": 3600,
+              "text": "O–H",
+              "tone": "muted"
+            },
+            {
+              "x1": 2800,
+              "x2": 3000,
+              "text": "C–H",
+              "tone": "muted"
+            },
+            {
+              "x1": 1650,
+              "x2": 1800,
+              "text": "C=O",
+              "tone": "muted"
+            },
+            {
+              "x1": 500,
+              "x2": 1500,
+              "text": "fingerprint",
+              "tone": "muted"
+            }
+          ],
+          "assumptions": [
+            "Band positions are textbook group-frequency regions; the spectrum belongs to no particular compound, and heights and widths are chosen for clarity."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.raman",
         "technique.tga",
@@ -671,10 +3056,216 @@
         "Reporting a volume distribution and a number distribution interchangeably",
         "Not reporting sonication, then being unable to reproduce the result"
       ],
+      "figures": [
+        {
+          "id": "diffraction",
+          "kind": "schematic",
+          "title": "Laser diffraction",
+          "view": [
+            360,
+            206
+          ],
+          "caption": "Particles in the beam scatter light at angles that depend on their size: large particles scatter strongly at small angles, small particles weakly at wide angles. A ring of detectors records the pattern, and a model (Mie or Fraunhofer) converts it into a size distribution — by volume.",
+          "alt": "A laser beam passes through a cell holding particles of different sizes. Light from a large particle scatters at a small angle; light from small particles scatters at wide angles, onto a column of detectors.",
+          "shapes": [
+            {
+              "t": "rect",
+              "x": 8,
+              "y": 86,
+              "w": 64,
+              "h": 28,
+              "tone": "danger",
+              "label": "laser"
+            },
+            {
+              "t": "line",
+              "x1": 72,
+              "y1": 100,
+              "x2": 150,
+              "y2": 100,
+              "tone": "danger",
+              "w": 2.5
+            },
+            {
+              "t": "rect",
+              "x": 150,
+              "y": 60,
+              "w": 50,
+              "h": 80,
+              "tone": "muted",
+              "dash": true
+            },
+            {
+              "t": "circle",
+              "cx": 166,
+              "cy": 82,
+              "r": 10,
+              "tone": "text"
+            },
+            {
+              "t": "circle",
+              "cx": 186,
+              "cy": 118,
+              "r": 4,
+              "tone": "text"
+            },
+            {
+              "t": "circle",
+              "cx": 170,
+              "cy": 116,
+              "r": 3,
+              "tone": "text"
+            },
+            {
+              "t": "circle",
+              "cx": 188,
+              "cy": 76,
+              "r": 5,
+              "tone": "text"
+            },
+            {
+              "t": "line",
+              "x1": 200,
+              "y1": 100,
+              "x2": 330,
+              "y2": 100,
+              "tone": "danger",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 200,
+              "y1": 88,
+              "x2": 330,
+              "y2": 72,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 200,
+              "y1": 116,
+              "x2": 322,
+              "y2": 176,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 338,
+              "y1": 40,
+              "x2": 338,
+              "y2": 184,
+              "tone": "text",
+              "w": 4
+            },
+            {
+              "t": "text",
+              "x": 352,
+              "y": 30,
+              "text": "detectors",
+              "anchor": "end"
+            },
+            {
+              "t": "text",
+              "x": 214,
+              "y": 62,
+              "text": "large: small angle",
+              "tone": "accent"
+            },
+            {
+              "t": "text",
+              "x": 206,
+              "y": 198,
+              "text": "small: wide angle",
+              "tone": "warn"
+            }
+          ]
+        },
+        {
+          "id": "weighting",
+          "kind": "plot",
+          "title": "One powder, two \"mean sizes\"",
+          "caption": "A few large particles hold most of the volume, so a volume-weighted distribution — what laser diffraction reports — sits at larger sizes than a number-weighted one, which is what counting particles in SEM gives. Always say which weighting a 'mean size' is.",
+          "alt": "Two bell-shaped distributions on a logarithmic size axis from 0.03 to 30 micrometres: the number-weighted one peaking at 0.5 micrometres and the volume-weighted one, from the same powder, peaking near 1.06 micrometres.",
+          "x": {
+            "label": "Particle diameter",
+            "unit": "µm, log scale",
+            "min": -1.5,
+            "max": 1.5,
+            "ticks": [
+              -1,
+              0,
+              1
+            ],
+            "tickLabels": {
+              "-1": "0.1",
+              "0": "1",
+              "1": "10"
+            }
+          },
+          "y": {
+            "label": "Fraction",
+            "unit": "a.u.",
+            "min": 0,
+            "max": 1.25
+          },
+          "series": [
+            {
+              "label": "Number-weighted",
+              "model": "expr",
+              "y": "exp(-((x*ln(10) - m)^2)/(2*s^2))",
+              "vars": {
+                "m": -0.6931,
+                "s": 0.5
+              },
+              "n": 500,
+              "tone": "warn"
+            },
+            {
+              "label": "Volume-weighted",
+              "model": "expr",
+              "y": "exp(-((x*ln(10) - m)^2)/(2*s^2))",
+              "vars": {
+                "m": 0.0569,
+                "s": 0.5
+              },
+              "n": 500,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": -0.301,
+              "y": 1.0,
+              "text": "number: 0.5 µm",
+              "dx": -10,
+              "dy": -2,
+              "tone": "warn",
+              "anchor": "end"
+            },
+            {
+              "x": 0.0247,
+              "y": 1.0,
+              "text": "volume: 1.06 µm",
+              "dx": 10,
+              "dy": -2,
+              "tone": "accent",
+              "anchor": "start"
+            }
+          ],
+          "assumptions": [
+            "Log-normal distribution with σ = 0.5 in ln d; volume median = number median × e^(3σ²) (Hatch–Choate). Both curves scaled to the same height."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.sem",
         "technique.bet",
         "material.lifepo4"
+      ],
+      "equationIds": [
+        "formula.particle_size_from_ssa"
       ],
       "materialNotes": {
         "material.lifepo4": "This record names particle-size reduction as one of the two things done to work around the conductivity limit — so the distribution is a variable of the sample, not a fixed property of the material."
@@ -733,6 +3324,256 @@
         "Treating total metal content as active-material content",
         "Omitting blanks when reporting trace levels"
       ],
+      "figures": [
+        {
+          "id": "flow",
+          "kind": "schematic",
+          "title": "From a digested sample to a number",
+          "view": [
+            360,
+            170
+          ],
+          "caption": "The sample must first be a liquid — usually an acid digest. It is sprayed into a fine aerosol, carried into an argon plasma at several thousand kelvin, and the excited atoms and ions are measured either by the light they emit (OES) or by their mass (MS).",
+          "alt": "Four boxes in a row connected by arrows: liquid, nebuliser, argon plasma, and OES or MS detection, each with a short note underneath.",
+          "shapes": [
+            {
+              "t": "text",
+              "x": 180,
+              "y": 40,
+              "text": "sample → aerosol → plasma → detection",
+              "anchor": "middle"
+            },
+            {
+              "t": "rect",
+              "x": 12,
+              "y": 70,
+              "w": 72,
+              "h": 40,
+              "tone": "text",
+              "label": "liquid"
+            },
+            {
+              "t": "line",
+              "x1": 84,
+              "y1": 90,
+              "x2": 98,
+              "y2": 90,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 100,
+              "y": 70,
+              "w": 72,
+              "h": 40,
+              "tone": "accent",
+              "label": "nebuliser"
+            },
+            {
+              "t": "line",
+              "x1": 172,
+              "y1": 90,
+              "x2": 186,
+              "y2": 90,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 188,
+              "y": 70,
+              "w": 72,
+              "h": 40,
+              "tone": "danger",
+              "fill": true,
+              "label": "Ar plasma"
+            },
+            {
+              "t": "line",
+              "x1": 260,
+              "y1": 90,
+              "x2": 274,
+              "y2": 90,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 276,
+              "y": 70,
+              "w": 72,
+              "h": 40,
+              "tone": "text",
+              "label": "OES / MS"
+            },
+            {
+              "t": "text",
+              "x": 48,
+              "y": 134,
+              "text": "acid",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 48,
+              "y": 152,
+              "text": "digest",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 136,
+              "y": 134,
+              "text": "fine",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 136,
+              "y": 152,
+              "text": "aerosol",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 224,
+              "y": 134,
+              "text": "6000–10000 K",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 224,
+              "y": 152,
+              "text": "ionises",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 312,
+              "y": 134,
+              "text": "light or",
+              "anchor": "middle",
+              "tone": "muted"
+            },
+            {
+              "t": "text",
+              "x": 312,
+              "y": 152,
+              "text": "ion mass",
+              "anchor": "middle",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "id": "calibration",
+          "kind": "plot",
+          "title": "A number comes from a calibration",
+          "caption": "Quantification is only as good as the calibration: read samples inside the range of the standards, check the blank, and dilute anything beyond the highest standard rather than extrapolating. Matrix-matched standards or an internal standard correct for what else is in the sample.",
+          "alt": "Signal against concentration from 0 to 12 milligrams per litre: five calibration standards on a straight line up to 10, a sample read off the line at about 4.3, and the region beyond 10 shaded as outside the standards.",
+          "x": {
+            "label": "Concentration",
+            "unit": "mg/L",
+            "min": 0,
+            "max": 12,
+            "ticks": [
+              0,
+              2,
+              4,
+              6,
+              8,
+              10,
+              12
+            ]
+          },
+          "y": {
+            "label": "Signal",
+            "unit": "a.u.",
+            "min": -0.4,
+            "max": 12.4
+          },
+          "series": [
+            {
+              "label": "Calibration line",
+              "model": "expr",
+              "y": "0.02 + 0.996*x",
+              "n": 50,
+              "from": 0,
+              "to": 10,
+              "tone": "accent"
+            },
+            {
+              "label": "Standards",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0.02
+                ],
+                [
+                  1,
+                  1.03
+                ],
+                [
+                  2,
+                  2.0
+                ],
+                [
+                  5,
+                  5.05
+                ],
+                [
+                  10,
+                  9.96
+                ]
+              ],
+              "tone": "accent",
+              "dots": true
+            }
+          ],
+          "bands": [
+            {
+              "x1": 10,
+              "x2": 12,
+              "text": "beyond",
+              "tone": "warn"
+            }
+          ],
+          "marks": [
+            {
+              "x": 4.297,
+              "tone": "warn"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 4.3,
+              "tone": "warn"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 4.297,
+              "y": 4.3,
+              "text": "sample: 4.3 mg/L",
+              "dx": 12,
+              "dy": 22,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "A linear calibration with five standards and one sample reading; all numbers are illustrative."
+          ]
+        }
+      ],
       "relatedIds": [
         "technique.eds",
         "technique.xps",
@@ -754,6 +3595,1087 @@
         "material.nmc111": "This record names transition metals dissolving from the cathode and poisoning the anode interphase — so the cathode fault appears as anode degradation.",
         "material.ni_oh2": "This record notes the practical electrode contains cobalt additives, so the composition of the active mass is not the formula on the label.",
         "material.lifepo4": "This record names iron dissolution as something an aqueous cell suffers that a non-aqueous one never sees."
+      }
+    },
+    {
+      "id": "technique.dsc",
+      "name": "Differential scanning calorimetry",
+      "abbrev": "DSC",
+      "family": "thermal",
+      "aliases": [
+        "DSC",
+        "calorimetry",
+        "heat flow",
+        "thermal analysis",
+        "TG-DSC",
+        "STA"
+      ],
+      "tags": [
+        "thermal",
+        "stability",
+        "phase transition",
+        "safety"
+      ],
+      "summary": "Measures the heat that flows into or out of a sample, relative to an empty reference, as both are heated or cooled — revealing melting, crystallisation, glass transitions and reactions, and how much heat each involves.",
+      "probes": "a programmed temperature ramp, applied to the sample and an empty reference pan side by side",
+      "detects": "the difference in heat flow needed to keep sample and reference on the same temperature programme",
+      "answers": [
+        "At what temperatures thermal events happen — melting, crystallisation, glass transition, the onset of decomposition — under the conditions used",
+        "Whether each event absorbs heat (endothermic) or releases it (exothermic)",
+        "How much heat an event involves, from the area under its peak, once the instrument is calibrated",
+        "How the thermal stability of electrolytes, separators, binders and charged electrodes compares — including where exothermic reactions begin, which is what matters for safety screening"
+      ],
+      "cannotTell": [
+        "WHAT the event is. DSC sees heat, not chemistry: a peak says something absorbed or released energy at that temperature, and naming the process is an inference that needs another technique.",
+        "Whether mass was lost. A peak on its own cannot separate a phase change from a decomposition that drove off material — which is why simultaneous TGA–DSC exists, and why a DSC peak is best read beside a TGA curve run the same way.",
+        "An onset temperature that holds at any heating rate. Faster ramps push events to higher temperatures; two curves compare only at the same rate, atmosphere and pan type.",
+        "When a whole cell will go into thermal runaway. A few milligrams in a sealed pan sheds heat very differently from a cell; DSC ranks materials against each other, it does not predict the temperature at which a cell fails.",
+        "A trustworthy enthalpy from a peak that overlaps another, from an uncalibrated instrument, or from a pan that leaked during the run."
+      ],
+      "sample": {
+        "form": "Powder, film or a small amount of liquid in a crimped or hermetically sealed pan",
+        "amount": "A few milligrams",
+        "prep": "Volatile or air-sensitive samples — electrolytes, charged electrodes — are sealed in hermetic pans inside a glovebox, so that nothing evaporates or reacts with air before the run",
+        "destructive": "Usually yes",
+        "notes": "Calibrate temperature and enthalpy against a melting standard, and record an empty-pan baseline under identical conditions."
+      },
+      "reportWith": [
+        "Heating rate and temperature range",
+        "Atmosphere and flow rate",
+        "Pan type (open, crimped or hermetic) and pan material",
+        "Sample mass",
+        "Calibration standard",
+        "Which direction is endothermic on the plot — instruments differ"
+      ],
+      "misread": [
+        "Reading the curve upside down: some instruments plot endothermic up and some down, and only the axis label says which",
+        "Naming the process behind a peak from the peak alone",
+        "Comparing onset temperatures measured at different heating rates",
+        "Treating a material's exothermic onset as the temperature at which a cell will go into thermal runaway"
+      ],
+      "figures": [
+        {
+          "id": "heatflux",
+          "kind": "schematic",
+          "title": "Heat-flux DSC",
+          "caption": "A sample pan and an empty reference pan sit on one sensor and are heated together. When the sample melts, crystallises or reacts, it takes in or gives out heat, its temperature lags or leads the reference, and that small difference, ΔT, is converted into heat flow.",
+          "alt": "A furnace containing a sensor plate with two pans: a sample pan S and an empty reference pan R. Thermocouples under each pan are joined to measure the temperature difference, which becomes heat flow.",
+          "shapes": [
+            {
+              "t": "rect",
+              "x": 30,
+              "y": 30,
+              "w": 300,
+              "h": 150,
+              "tone": "warn",
+              "r": 10
+            },
+            {
+              "t": "text",
+              "x": 330,
+              "y": 24,
+              "text": "furnace",
+              "anchor": "end",
+              "tone": "warn"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 54,
+              "text": "same heating programme",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 70,
+              "y1": 130,
+              "x2": 290,
+              "y2": 130,
+              "tone": "text",
+              "w": 3
+            },
+            {
+              "t": "path",
+              "d": "M100,130 L104,108 L144,108 L148,130 Z",
+              "tone": "text",
+              "fill": true
+            },
+            {
+              "t": "text",
+              "x": 124,
+              "y": 100,
+              "text": "S",
+              "anchor": "middle"
+            },
+            {
+              "t": "dots",
+              "points": [
+                [
+                  124,
+                  120
+                ]
+              ],
+              "tone": "accent",
+              "r": 6
+            },
+            {
+              "t": "path",
+              "d": "M212,130 L216,108 L256,108 L260,130 Z",
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 236,
+              "y": 100,
+              "text": "R",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 124,
+              "y1": 130,
+              "x2": 124,
+              "y2": 160,
+              "tone": "danger"
+            },
+            {
+              "t": "line",
+              "x1": 236,
+              "y1": 130,
+              "x2": 236,
+              "y2": 160,
+              "tone": "danger"
+            },
+            {
+              "t": "line",
+              "x1": 124,
+              "y1": 160,
+              "x2": 236,
+              "y2": 160,
+              "tone": "danger"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 176,
+              "text": "ΔT → heat flow",
+              "anchor": "middle",
+              "tone": "danger"
+            },
+            {
+              "t": "line",
+              "x1": 58,
+              "y1": 62,
+              "x2": 94,
+              "y2": 102,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "line",
+              "x1": 302,
+              "y1": 62,
+              "x2": 266,
+              "y2": 102,
+              "tone": "warn",
+              "arrow": "end"
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "kind": "plot",
+          "title": "Three kinds of event",
+          "caption": "Peaks that point opposite ways are opposite processes — and instruments disagree about which way is up, so always print the 'exo up' or 'endo up' arrow. A step is a change in heat capacity (a glass transition), not a reaction; the area of a peak above a drawn baseline is its enthalpy.",
+          "alt": "Heat flow, exothermic up, against temperature from 30 to 300 °C: a small step near 80 °C, an upward crystallisation peak near 140 °C and a downward melting peak near 230 °C.",
+          "x": {
+            "label": "Temperature",
+            "unit": "°C",
+            "min": 30,
+            "max": 300,
+            "ticks": [
+              50,
+              100,
+              150,
+              200,
+              250,
+              300
+            ]
+          },
+          "y": {
+            "label": "Heat flow, exo up",
+            "unit": "a.u.",
+            "min": -1.05,
+            "max": 0.85
+          },
+          "series": [
+            {
+              "label": "A generic polymer-like sample",
+              "model": "expr",
+              "y": "0.12/(1 + exp(-(x - 80)/3)) + 0.6*exp(-((x - 140)/9)^2) - 0.9*exp(-((x - 230)/7)^2)",
+              "n": 900,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 80,
+              "y": 0.06,
+              "text": "glass transition",
+              "dx": -4,
+              "dy": -30
+            },
+            {
+              "x": 140,
+              "y": 0.6,
+              "text": "crystallisation (exo)",
+              "dx": 14,
+              "dy": -2
+            },
+            {
+              "x": 230,
+              "y": -0.78,
+              "text": "melting (endo)",
+              "dx": -14,
+              "dy": 4,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "A glass transition, cold crystallisation and melting, with temperatures and sizes chosen for clarity."
+          ]
+        }
+      ],
+      "relatedIds": [
+        "technique.tga",
+        "technique.ftir"
+      ],
+      "equationIds": [
+        "formula.dsc_enthalpy"
+      ]
+    },
+    {
+      "id": "technique.nmr",
+      "name": "Nuclear magnetic resonance spectroscopy",
+      "abbrev": "NMR",
+      "family": "structural",
+      "aliases": [
+        "NMR",
+        "solid-state NMR",
+        "ssNMR",
+        "MAS NMR",
+        "7Li NMR",
+        "23Na NMR",
+        "solution NMR",
+        "magic angle spinning"
+      ],
+      "tags": [
+        "local structure",
+        "amorphous",
+        "electrolyte",
+        "SEI",
+        "plating"
+      ],
+      "summary": "Measures how the nuclei of one chosen isotope respond to radio-frequency pulses in a strong magnetic field — reporting the local chemical environment of that element, including in disordered material that diffraction cannot see.",
+      "probes": "radio-frequency pulses tuned to one isotope at a time — ⁷Li, ²³Na, ³¹P, ¹⁹F, ¹³C or ¹H are common — in a strong magnetic field; solids are usually spun rapidly at the 'magic angle' (MAS) to narrow the lines",
+      "detects": "the resonance frequencies of that isotope, which shift with its local electronic and chemical surroundings",
+      "answers": [
+        "How many distinct local environments an element occupies — and their proportions, if the experiment was set up to be quantitative",
+        "Local structure in amorphous or disordered material — hard carbons, glasses, interphase components — where diffraction shows little or nothing",
+        "Which electrolyte decomposition products formed during cycling, from solution NMR of the recovered electrolyte",
+        "How mobile the ions are and whether they exchange between sites, from relaxation and exchange experiments",
+        "Whether metallic lithium or sodium has deposited — metal gives a signal well separated from ionic environments"
+      ],
+      "cannotTell": [
+        "Anything about an element you did not measure. Each experiment looks at one isotope; a ⁷Li spectrum says nothing about the transition metal next to it.",
+        "Amounts from peak areas — unless the experiment was set up to be quantitative, with recycle delays long enough for full relaxation and spinning sidebands added back. Areas from a routine spectrum are often not proportional to amount.",
+        "A straightforward assignment in paramagnetic materials. Unpaired electrons in many transition-metal cathodes shift and broaden peaks by large amounts, so assigning them usually needs reference compounds or calculation.",
+        "Long-range order or which crystal phase is present. NMR is local; it complements diffraction and does not replace it.",
+        "What a cycled sample looked like inside the cell, if it met air or moisture after the cell was opened. Many interphase species and charged electrodes react within minutes."
+      ],
+      "sample": {
+        "form": "Powder packed into a rotor for solid-state NMR; a solution in a deuterated solvent for liquids",
+        "amount": "Enough to fill the rotor — rotor size sets it",
+        "prep": "Cycled electrodes are scraped and packed in an inert-atmosphere glovebox and the rotor sealed before it leaves; electrolytes are diluted in a deuterated solvent, or run neat against an external reference",
+        "destructive": "No, though a sample packed into a rotor is rarely recovered for further use",
+        "notes": "Paramagnetic cathodes and metallic deposits need specialist settings; talk to whoever runs the spectrometer before booking time."
+      },
+      "reportWith": [
+        "Isotope observed and magnetic field strength",
+        "Spinning rate, for solids",
+        "Pulse sequence",
+        "Recycle delay — and whether the experiment was quantitative",
+        "Chemical-shift reference",
+        "How the sample was protected from air and moisture"
+      ],
+      "misread": [
+        "Reading relative peak areas as amounts from an experiment that was not set up to be quantitative",
+        "Mistaking spinning sidebands for extra chemical environments",
+        "Assigning peaks in a paramagnetic cathode by comparison with ordinary diamagnetic shifts",
+        "Reporting interphase chemistry from a sample that met air on the way to the spectrometer"
+      ],
+      "figures": [
+        {
+          "id": "spectrometer",
+          "kind": "schematic",
+          "title": "An NMR measurement",
+          "caption": "A strong magnetic field B₀ aligns the nuclear spins; a radio-frequency pulse from the coil tips them, and as they precess back they induce a decaying signal in the same coil (the FID). A Fourier transform turns that signal into a spectrum of frequencies — read as chemical shifts.",
+          "alt": "A sample tube between the north and south poles of a magnet, with a field arrow B nought above. A radio-frequency coil wraps the tube, and the sequence pulse, FID, Fourier transform, spectrum is written below.",
+          "shapes": [
+            {
+              "t": "rect",
+              "x": 8,
+              "y": 40,
+              "w": 50,
+              "h": 120,
+              "tone": "muted",
+              "fill": true,
+              "label": "N"
+            },
+            {
+              "t": "rect",
+              "x": 302,
+              "y": 40,
+              "w": 50,
+              "h": 120,
+              "tone": "muted",
+              "fill": true,
+              "label": "S"
+            },
+            {
+              "t": "line",
+              "x1": 70,
+              "y1": 30,
+              "x2": 290,
+              "y2": 30,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 22,
+              "text": "B₀ (strong field)",
+              "anchor": "middle"
+            },
+            {
+              "t": "rect",
+              "x": 166,
+              "y": 56,
+              "w": 28,
+              "h": 104,
+              "tone": "text",
+              "r": 8
+            },
+            {
+              "t": "wave",
+              "x1": 146,
+              "y1": 100,
+              "x2": 214,
+              "y2": 100,
+              "tone": "warn",
+              "amp": 16,
+              "cycles": 4
+            },
+            {
+              "t": "text",
+              "x": 220,
+              "y": 126,
+              "text": "RF coil",
+              "tone": "warn"
+            },
+            {
+              "t": "line",
+              "x1": 118,
+              "y1": 108,
+              "x2": 164,
+              "y2": 108,
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 70,
+              "y": 112,
+              "text": "sample"
+            },
+            {
+              "t": "text",
+              "x": 180,
+              "y": 188,
+              "text": "pulse → FID → Fourier transform → spectrum",
+              "anchor": "middle"
+            }
+          ]
+        },
+        {
+          "id": "li7",
+          "kind": "plot",
+          "title": "Two kinds of lithium in one spectrum",
+          "caption": "Diamagnetic lithium — salts, SEI, electrolyte — sits within a few ppm of 0; metallic lithium sits about 260 ppm away because of its conduction electrons (the Knight shift). The area ratio tracks how much lithium is metallic, provided both signals are fully excited and relaxed. The shift axis runs right to left, by convention.",
+          "alt": "A lithium-7 NMR spectrum from 320 to minus 40 ppm, with chemical shift decreasing to the right: a broad peak near 262 ppm for lithium metal and a narrow peak near 0 ppm for SEI and salts.",
+          "x": {
+            "label": "Chemical shift",
+            "unit": "ppm",
+            "min": -40,
+            "max": 320,
+            "reverse": true,
+            "ticks": [
+              300,
+              200,
+              100,
+              0
+            ]
+          },
+          "y": {
+            "label": "Intensity",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Cycled lithium-metal electrode",
+              "model": "peaks",
+              "peaks": [
+                [
+                  262,
+                  0.55,
+                  18
+                ],
+                [
+                  0,
+                  1.0,
+                  6
+                ]
+              ],
+              "base": 0.02,
+              "n": 1400,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 262,
+              "y": 0.57,
+              "text": "Li metal",
+              "dx": 0,
+              "dy": -14,
+              "tone": "accent"
+            },
+            {
+              "x": 0,
+              "y": 1.02,
+              "text": "SEI and salts",
+              "dx": -12,
+              "dy": 4
+            }
+          ],
+          "assumptions": [
+            "Positions as commonly reported for ⁷Li (diamagnetic species near 0 ppm, lithium metal about 250–270 ppm); widths and heights chosen for clarity; spinning sidebands omitted."
+          ]
+        }
+      ],
+      "relatedIds": [
+        "technique.xrd",
+        "technique.xps",
+        "material.li_metal",
+        "material.hard_carbon",
+        "material.graphite"
+      ],
+      "equationIds": [
+        "formula.nmr_chemical_shift"
+      ],
+      "materialNotes": {
+        "material.li_metal": "This record names dendrite formation and dead lithium as what limits lithium metal, and notes that every plating and stripping cycle breaks and reforms part of the interphase. ⁷Li NMR is one of few techniques that sees metallic lithium microstructures separately from ionic lithium.",
+        "material.hard_carbon": "This record states that storage combines insertion between disordered layers with filling of closed pores. ²³Na solid-state NMR distinguishes sodium in different local environments in a disordered carbon — the distinction diffraction cannot make.",
+        "material.graphite": "This record notes that lithium intercalates within a few hundred millivolts of lithium plating. Plated metal gives an NMR signal well separated from intercalated lithium, so ⁷Li NMR can tell the two apart."
+      }
+    },
+    {
+      "id": "technique.uvvis",
+      "name": "Ultraviolet–visible absorption spectroscopy",
+      "abbrev": "UV-Vis",
+      "family": "optical",
+      "aliases": [
+        "UV-Vis",
+        "UV-visible",
+        "UV/Vis",
+        "absorbance",
+        "diffuse reflectance",
+        "DRS",
+        "Tauc plot",
+        "band gap"
+      ],
+      "tags": [
+        "optical",
+        "band gap",
+        "concentration",
+        "dissolution"
+      ],
+      "summary": "Measures how much light a sample absorbs across ultraviolet and visible wavelengths — giving the concentration of an absorbing species in solution, and an estimate of the optical band gap of a solid.",
+      "probes": "light scanned across the ultraviolet and visible range, often extending into the near infrared",
+      "detects": "transmitted light, or diffusely reflected light for powders, converted to absorbance against wavelength",
+      "answers": [
+        "How concentrated an absorbing species is in solution, through the Beer–Lambert law once a calibration has been made — dissolved polysulfides in a lithium–sulfur electrolyte, for example",
+        "An estimate of the optical band gap of a semiconductor, from where the absorption edge sits — by Tauc analysis, using diffuse reflectance for powders",
+        "Whether something dissolved from an electrode into the electrolyte, by comparing the electrolyte before and after cycling",
+        "How a colour change develops during operation, in a cell built with an optical window"
+      ],
+      "cannotTell": [
+        "What an absorbing species is, from a broad band alone. UV-visible bands are wide and overlap; identification needs reference spectra and usually a second technique.",
+        "A band gap read off by eye at one wavelength. Tauc analysis assumes a transition type — direct or indirect — and the wrong exponent gives a different number; the range fitted is a judgement that has to be stated.",
+        "A concentration outside the calibrated, linear range. Beer–Lambert holds for dilute solutions; at high absorbance both the detector and the solution stop obeying it.",
+        "Electronic conductivity. An optical band gap is not the activation energy for conduction, and a narrow gap does not show that a material conducts well in an electrode.",
+        "Anything reliable about a powder measured in transmission. Scattering looks like absorption; powders need diffuse reflectance against a reflectance standard."
+      ],
+      "sample": {
+        "form": "A dilute solution in a cuvette, a thin film, or a powder for diffuse reflectance",
+        "amount": "Millilitres of solution, or enough powder to fill a reflectance holder",
+        "prep": "Dilute into the linear range. Use a solvent and cuvette transparent where you are measuring — glass and plastic absorb in the ultraviolet, quartz does not. Air-sensitive electrolytes go into a capped cuvette filled in a glovebox",
+        "destructive": "No",
+        "notes": "Record a blank of the solvent — or a reflectance standard, for powders — and subtract it."
+      },
+      "reportWith": [
+        "Wavelength range and resolution",
+        "Path length",
+        "Solvent and concentration",
+        "Blank or reflectance standard used",
+        "For a band gap: transmission or reflectance, the Tauc exponent and why it was chosen, and the range fitted"
+      ],
+      "misread": [
+        "Quoting a band gap without the Tauc exponent (direct or indirect) or the range fitted",
+        "Measuring a powder in transmission and reading scattering as absorption",
+        "Using a calibration outside the range where it is linear",
+        "Treating an optical band gap as evidence of good electronic conductivity in an electrode"
+      ],
+      "figures": [
+        {
+          "id": "photometer",
+          "kind": "schematic",
+          "title": "A UV–vis spectrophotometer",
+          "view": [
+            360,
+            172
+          ],
+          "caption": "Light from the lamp is split into single wavelengths, passes through the sample of path length l, and the detector compares what arrives (I) with what went in (I₀). Absorbance A = log₁₀(I₀/I), and for a dilute solution A = εcl — the Beer–Lambert law.",
+          "alt": "A lamp, a prism monochromator selecting one wavelength, a cuvette of path length l, and a detector, with incident intensity I nought before the cuvette and transmitted intensity I after it.",
+          "shapes": [
+            {
+              "t": "text",
+              "x": 180,
+              "y": 32,
+              "text": "A = log₁₀(I₀ / I) = εcl",
+              "size": "m",
+              "anchor": "middle",
+              "tone": "accent",
+              "weight": "bold"
+            },
+            {
+              "t": "circle",
+              "cx": 30,
+              "cy": 100,
+              "r": 14,
+              "tone": "warn",
+              "fill": true
+            },
+            {
+              "t": "text",
+              "x": 12,
+              "y": 134,
+              "text": "lamp",
+              "tone": "warn"
+            },
+            {
+              "t": "line",
+              "x1": 46,
+              "y1": 100,
+              "x2": 90,
+              "y2": 100,
+              "tone": "warn",
+              "arrow": "end"
+            },
+            {
+              "t": "path",
+              "d": "M96,124 L126,72 L156,124 Z",
+              "tone": "text"
+            },
+            {
+              "t": "text",
+              "x": 126,
+              "y": 146,
+              "text": "mono-",
+              "anchor": "middle"
+            },
+            {
+              "t": "text",
+              "x": 126,
+              "y": 162,
+              "text": "chromator",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 160,
+              "y1": 100,
+              "x2": 208,
+              "y2": 100,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 184,
+              "y": 92,
+              "text": "λ",
+              "size": "m",
+              "anchor": "middle",
+              "tone": "accent"
+            },
+            {
+              "t": "text",
+              "x": 168,
+              "y": 120,
+              "text": "I₀",
+              "tone": "accent"
+            },
+            {
+              "t": "rect",
+              "x": 212,
+              "y": 74,
+              "w": 34,
+              "h": 52,
+              "tone": "accent",
+              "fill": true,
+              "r": 3
+            },
+            {
+              "t": "line",
+              "x1": 212,
+              "y1": 138,
+              "x2": 246,
+              "y2": 138,
+              "tone": "text",
+              "arrow": "both"
+            },
+            {
+              "t": "text",
+              "x": 229,
+              "y": 156,
+              "text": "l",
+              "size": "m",
+              "anchor": "middle"
+            },
+            {
+              "t": "line",
+              "x1": 250,
+              "y1": 100,
+              "x2": 288,
+              "y2": 100,
+              "tone": "accent",
+              "arrow": "end"
+            },
+            {
+              "t": "text",
+              "x": 262,
+              "y": 120,
+              "text": "I",
+              "tone": "accent"
+            },
+            {
+              "t": "rect",
+              "x": 290,
+              "y": 80,
+              "w": 64,
+              "h": 40,
+              "tone": "text",
+              "label": "detector"
+            }
+          ]
+        },
+        {
+          "id": "tauc",
+          "kind": "plot",
+          "title": "Reading a band gap from a Tauc plot",
+          "caption": "Plot (αhν)ⁿ against photon energy — n = ½ for an indirect transition, as here, and 2 for a direct one — and extend the straight part to the axis. The intercept is the band-gap estimate; the tail below it is sub-gap absorption, which is why the onset read by eye gives a different number.",
+          "alt": "A Tauc plot of (alpha h nu) to the half against photon energy from 2.8 to 3.8 eV. The curve has a small tail below 3.2 eV and then rises in a straight line; a dashed tangent extends the straight part down to the axis at 3.2 eV.",
+          "x": {
+            "label": "Photon energy hν",
+            "unit": "eV",
+            "min": 2.8,
+            "max": 3.8,
+            "ticks": [
+              2.8,
+              3.0,
+              3.2,
+              3.4,
+              3.6,
+              3.8
+            ]
+          },
+          "y": {
+            "label": "(αhν)^½",
+            "unit": "a.u.",
+            "min": -0.05,
+            "max": 1.3
+          },
+          "series": [
+            {
+              "label": "Indirect-gap absorber",
+              "model": "expr",
+              "y": "k*s*ln(1 + exp((x - Eg)/s))",
+              "vars": {
+                "k": 2.0,
+                "s": 0.04,
+                "Eg": 3.2
+              },
+              "n": 400,
+              "tone": "accent"
+            },
+            {
+              "label": "Linear extrapolation",
+              "model": "expr",
+              "y": "k*(x - Eg)",
+              "vars": {
+                "k": 2.0,
+                "Eg": 3.2
+              },
+              "n": 40,
+              "from": 3.2,
+              "to": 3.78,
+              "tone": "warn",
+              "dash": true
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 0,
+              "tone": "muted"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 3.2,
+              "y": 0,
+              "text": "E_g ≈ 3.2 eV",
+              "dx": -8,
+              "dy": -26,
+              "tone": "warn"
+            },
+            {
+              "x": 3.6,
+              "y": 0.8,
+              "text": "extend the straight part",
+              "dx": -10,
+              "dy": -24
+            }
+          ],
+          "assumptions": [
+            "An indirect-gap exponent and a gap of 3.2 eV, as in the photon-energy worked example; real Tauc plots of powders come from Kubelka–Munk-transformed reflectance."
+          ]
+        }
+      ],
+      "relatedIds": [
+        "technique.icp",
+        "technique.ftir",
+        "material.sulfur"
+      ],
+      "equationIds": [
+        "formula.beer_lambert_concentration",
+        "formula.photon_energy"
+      ],
+      "materialNotes": {
+        "material.sulfur": "This record states that dissolved polysulfides leave the electrode and shuttle to the counter electrode, so charge passes without being stored. Polysulfides absorb in the ultraviolet–visible range, so UV-Vis of the electrolyte is a direct way to follow how much has dissolved."
+      }
+    },
+    {
+      "id": "technique.gcms",
+      "name": "Gas chromatography–mass spectrometry",
+      "abbrev": "GC-MS",
+      "family": "composition",
+      "aliases": [
+        "GC-MS",
+        "GC/MS",
+        "gas chromatography",
+        "GC",
+        "evolved gas",
+        "gas analysis",
+        "electrolyte decomposition"
+      ],
+      "tags": [
+        "composition",
+        "gas evolution",
+        "electrolyte",
+        "decomposition"
+      ],
+      "summary": "Separates a mixture of volatile compounds by how long each takes to travel through a column, then identifies each from its mass spectrum — used for the gases cells release and for the decomposition products of electrolytes.",
+      "probes": "a gas sample, or a volatile liquid extract, injected into a heated column swept by a carrier gas",
+      "detects": "how long each component takes to elute (its retention time), and the mass-to-charge pattern of its fragments",
+      "answers": [
+        "Which volatile compounds are present — gases a cell releases, or organic decomposition products of the electrolyte",
+        "Relative amounts of each compound, and absolute amounts once calibrated against standards",
+        "Whether a solvent or additive has been consumed during cycling",
+        "How the gas composition changes with cycling, voltage window or temperature, when samples are taken at different stages"
+      ],
+      "cannotTell": [
+        "Anything that is not volatile. Salts, polymers, inorganic interphase components and the electrode itself never reach the detector; GC-MS sees only what can be vaporised.",
+        "Amounts, without calibration. Each compound gives its own detector response, so a peak area compares a compound with itself, not one compound with another.",
+        "A certain identification from a library match alone. A spectral library proposes candidates; confirming one needs a standard that elutes at the same retention time.",
+        "What was inside the cell, if sampling changed it. Gas drawn from a pouch with a syringe, or electrolyte extracted after disassembly, can lose light species and pick up air and moisture.",
+        "Hydrogen and other light permanent gases on every setup. A standard mass-spectrometer configuration detects hydrogen poorly; it is usually measured with a thermal-conductivity detector instead."
+      ],
+      "sample": {
+        "form": "Gas from a cell's headspace, or liquid electrolyte extracted into a solvent",
+        "amount": "Microlitres of liquid, or a small volume of gas",
+        "prep": "State every extraction and dilution step, because they decide what survives to the injector. Take gas with a gas-tight syringe or through a sealed sampling port",
+        "destructive": "Yes, for the portion sampled",
+        "notes": "Run blanks of the solvent and of air, so that contamination is not reported as a product."
+      },
+      "reportWith": [
+        "Column and temperature programme",
+        "Carrier gas",
+        "Detector — mass spectrometer, and any thermal-conductivity detector",
+        "Calibration standards",
+        "How the sample was taken and stored",
+        "Blank runs"
+      ],
+      "misread": [
+        "Treating a library match as a confirmed identification",
+        "Comparing the peak areas of different compounds as if they were amounts",
+        "Reporting air or solvent impurities as reaction products, without blanks",
+        "Concluding no gas formed because nothing appeared — when the species could not be detected in that setup"
+      ],
+      "figures": [
+        {
+          "id": "flow",
+          "kind": "schematic",
+          "title": "Separate, then identify",
+          "view": [
+            360,
+            184
+          ],
+          "caption": "Carrier gas sweeps the injected sample through a long column in an oven; compounds leave it at different times. Each one is then ionised and sorted by mass, so every peak in time comes with a mass spectrum that identifies it.",
+          "alt": "An injector feeding a coiled column inside an oven, then an ion source, a mass filter and a detector stacked on the right. Notes below: time separates compounds; mass identifies them.",
+          "shapes": [
+            {
+              "t": "text",
+              "x": 8,
+              "y": 26,
+              "text": "He carrier",
+              "tone": "muted"
+            },
+            {
+              "t": "rect",
+              "x": 8,
+              "y": 40,
+              "w": 70,
+              "h": 30,
+              "tone": "text",
+              "label": "injector"
+            },
+            {
+              "t": "line",
+              "x1": 78,
+              "y1": 55,
+              "x2": 96,
+              "y2": 55,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 96,
+              "y": 24,
+              "w": 140,
+              "h": 92,
+              "tone": "warn",
+              "r": 8
+            },
+            {
+              "t": "wave",
+              "x1": 108,
+              "y1": 64,
+              "x2": 224,
+              "y2": 64,
+              "tone": "accent",
+              "amp": 16,
+              "cycles": 5
+            },
+            {
+              "t": "text",
+              "x": 166,
+              "y": 106,
+              "text": "column (oven)",
+              "anchor": "middle",
+              "tone": "warn"
+            },
+            {
+              "t": "line",
+              "x1": 236,
+              "y1": 55,
+              "x2": 254,
+              "y2": 55,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 254,
+              "y": 40,
+              "w": 98,
+              "h": 30,
+              "tone": "text",
+              "label": "ion source"
+            },
+            {
+              "t": "line",
+              "x1": 303,
+              "y1": 70,
+              "x2": 303,
+              "y2": 88,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 254,
+              "y": 90,
+              "w": 98,
+              "h": 30,
+              "tone": "text",
+              "label": "mass filter"
+            },
+            {
+              "t": "line",
+              "x1": 303,
+              "y1": 120,
+              "x2": 303,
+              "y2": 138,
+              "tone": "text",
+              "arrow": "end"
+            },
+            {
+              "t": "rect",
+              "x": 254,
+              "y": 140,
+              "w": 98,
+              "h": 30,
+              "tone": "text",
+              "label": "detector"
+            },
+            {
+              "t": "text",
+              "x": 8,
+              "y": 150,
+              "text": "time → separates",
+              "tone": "accent"
+            },
+            {
+              "t": "text",
+              "x": 8,
+              "y": 172,
+              "text": "mass → identifies",
+              "tone": "accent"
+            }
+          ]
+        },
+        {
+          "id": "chromatogram",
+          "kind": "plot",
+          "title": "A chromatogram",
+          "caption": "Retention time separates; the mass spectrum under each peak identifies; a calibration with standards quantifies. A retention time alone is not an identification, and overlapping peaks — the shoulder here — have to be pulled apart with the mass spectrum.",
+          "alt": "Detector signal against retention time from 0 to 7 minutes, with six peaks of different heights; the peak near 3.1 minutes has a shoulder where two compounds overlap.",
+          "x": {
+            "label": "Retention time",
+            "unit": "min",
+            "min": 0,
+            "max": 7,
+            "ticks": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "y": {
+            "label": "Detector signal",
+            "unit": "a.u."
+          },
+          "series": [
+            {
+              "label": "Sample",
+              "model": "peaks",
+              "peaks": [
+                [
+                  1.8,
+                  0.35,
+                  0.06
+                ],
+                [
+                  2.6,
+                  1.0,
+                  0.07
+                ],
+                [
+                  3.4,
+                  0.5,
+                  0.08
+                ],
+                [
+                  4.4,
+                  0.7,
+                  0.09
+                ],
+                [
+                  5.55,
+                  0.45,
+                  0.09
+                ],
+                [
+                  5.72,
+                  0.3,
+                  0.09
+                ],
+                [
+                  6.5,
+                  0.3,
+                  0.1
+                ]
+              ],
+              "base": "0.02 + 0.01*x",
+              "n": 1600,
+              "tone": "accent"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 5.72,
+              "y": 0.4,
+              "text": "co-elution",
+              "dx": -10,
+              "dy": -50,
+              "tone": "warn",
+              "anchor": "end"
+            }
+          ],
+          "assumptions": [
+            "Peak times, heights and widths are illustrative; real chromatograms depend on the column, the temperature programme and the carrier flow."
+          ]
+        }
+      ],
+      "relatedIds": [
+        "technique.ftir",
+        "technique.tga",
+        "material.graphite",
+        "material.zn_metal"
+      ],
+      "equationIds": [
+        "formula.faradaic_efficiency_gas"
+      ],
+      "materialNotes": {
+        "material.graphite": "This record states that the electrolyte decomposes on graphite's first charge to form the passivating interphase. Many decomposition products of carbonate electrolytes are gases or volatile organics — exactly what GC-MS separates and identifies.",
+        "material.zn_metal": "This record names hydrogen evolution as one of the processes that limits aqueous zinc cells. Gas chromatography measures the hydrogen evolved — usually with a thermal-conductivity detector, since a standard mass-spectrometer setup detects hydrogen poorly."
       }
     }
   ],

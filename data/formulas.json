@@ -1,11 +1,13 @@
 {
   "schemaVersion": 1,
-  "_README": "EDMGLAB formula library. Every record is BOTH the reference page and the calculator — the calculator is generated from `expression`, `variables[].units` and `result.units`, so adding a formula is a JSON edit and never a code change. Expressions are evaluated by js/lib/expr.js, a real parser (no eval), entirely in SI: each unit's `f` converts that unit TO SI, and `o` is an additive offset used only for temperature. Symbols used in `expression` MUST all be declared in `variables` — the health check enforces this. DRAFT — pending review by the research group.",
+  "_README": "EDMGLAB formula library. Every record is BOTH the reference page and the calculator — the calculator is generated from `expression`, `variables[].units` and `result.units`, so adding a formula is a JSON edit and never a code change. Expressions are evaluated by js/lib/expr.js, a real parser (no eval), entirely in SI: each unit's `f` converts that unit TO SI, and `o` is an additive offset used only for temperature. Symbols used in `expression` MUST all be declared in `variables` — the health check enforces this.",
   "_conventions": {
-    "domain": "supercapacitor | battery | kinetics | shared — used to group the library",
-    "derivedFrom": "which measurement supplies the inputs: GCD | CV | EIS | cycling | GITT | geometry | literature",
+    "domain": "supercapacitor | battery | kinetics | characterisation | shared — used to group the library",
+    "derivedFrom": "which measurement supplies the inputs: GCD | CV | EIS | cycling | GITT | geometry | literature | XRD | BET | UVVIS | XPS | RAMAN | TEM | EDS | NMR | DSC | TGA | GC",
     "performanceLevel": "material (per gram of active material) | electrode | device (whole cell)",
-    "note": "Where two conventions exist for the same quantity, they are separate records with distinct names rather than one record with a footnote. Which measurement you made decides which equation is valid — that decision should not be left to a note somebody skips."
+    "note": "Where two conventions exist for the same quantity, they are separate records with distinct names rather than one record with a footnote. Which measurement you made decides which equation is valid — that decision should not be left to a note somebody skips.",
+    "display": "Optional on a variable: how its symbol is written on screen when the parser name has to differ — 2θ cannot start an identifier, so it is named two_θ and displayed as 2θ.",
+    "example": "Every computable formula carries one worked example: scenario; inputs as { symbol: [value, unit] } (a third element is a display unit for \"same unit for both\" inputs); resultUnit; digits shown; expect [low, high], the range its wording assumes; interpretation, with {result} where the computed value goes; pitfall; provenance, always \"illustrative\". The answer is never stored — it is computed live by the calculator engine, and the health check fails if it leaves `expect`."
   },
   "items": [
     {
@@ -133,6 +135,36 @@
         "A single number cannot represent a material whose capacitance varies strongly with potential.",
         "Values quoted at very low mass loading are systematically flattering and are not transferable to a practical electrode."
       ],
+      "example": {
+        "scenario": "An activated-carbon working electrode holding 2.0 mg of active material is cycled in a three-electrode cell in 1 M H₂SO₄, against an Ag/AgCl reference. At a constant 1.0 mA, the discharge from 0.8 V to 0.0 V (vs the reference, after the IR drop) takes 160 s.",
+        "inputs": {
+          "I": [
+            1.0,
+            "mA"
+          ],
+          "Δt": [
+            160,
+            "s"
+          ],
+          "m": [
+            2.0,
+            "mg"
+          ],
+          "ΔV": [
+            0.8,
+            "V"
+          ]
+        },
+        "resultUnit": "F/g",
+        "digits": 3,
+        "expect": [
+          99,
+          101
+        ],
+        "interpretation": "{result} at a specific current of 0.5 A/g — of the order commonly reported for activated carbons in aqueous electrolytes. It is a three-electrode, single-electrode value: it describes the material, not a device. A symmetric cell built from two of these electrodes delivers about a quarter of it per gram of total active mass (see the cell-capacitance example).",
+        "pitfall": "Take ΔV from the linear part of the discharge, after the IR step. Including the IR drop in ΔV makes the capacitance look smaller; using the charge branch instead of the discharge can make it look larger, because parasitic current is counted as stored charge.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -263,6 +295,36 @@
         "A device-level number derived this way is a material figure of merit, not a device figure of merit. Report the cell capacitance separately if the device is the point.",
         "The factor of four is the single most common source of a 4× discrepancy between papers reporting the same material."
       ],
+      "example": {
+        "scenario": "Two electrodes of the same activated carbon, 2.0 mg each (4.0 mg in total), are assembled into a symmetric two-electrode cell in 1 M H₂SO₄. At 1.0 mA, the discharge from 0.8 V to 0 V cell voltage (after the IR drop) takes 80 s.",
+        "inputs": {
+          "I": [
+            1.0,
+            "mA"
+          ],
+          "Δt": [
+            80,
+            "s"
+          ],
+          "m_total": [
+            4.0,
+            "mg"
+          ],
+          "ΔV": [
+            0.8,
+            "V"
+          ]
+        },
+        "resultUnit": "F/g",
+        "digits": 3,
+        "expect": [
+          99,
+          101
+        ],
+        "interpretation": "{result} per electrode — the same as the three-electrode example, as it should be for identical electrodes. The factor of four is two factors of two: the cell capacitance is half of one electrode's (two capacitors in series), and the total mass is twice one electrode's. The device itself stores only a quarter of this per gram of total active material, and that smaller number is the one that sets its energy.",
+        "pitfall": "The factor of four assumes the two electrodes are identical in mass and capacitance. If they are not, neither electrode works over the half-window you assume — check with a reference electrode before using this equation.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -374,6 +436,32 @@
         "Says nothing about the material — a large cell capacitance can come from a large mass rather than a good material.",
         "Not comparable between devices of different size unless normalised."
       ],
+      "example": {
+        "scenario": "The symmetric cell from the previous example: discharged at 1.0 mA, it takes 80 s to go from 0.8 V to 0 V (after the IR drop).",
+        "inputs": {
+          "I": [
+            1.0,
+            "mA"
+          ],
+          "Δt": [
+            80,
+            "s"
+          ],
+          "ΔV": [
+            0.8,
+            "V"
+          ]
+        },
+        "resultUnit": "mF",
+        "digits": 3,
+        "expect": [
+          99,
+          101
+        ],
+        "interpretation": "{result} for the whole device. Divided by the total active mass (4.0 mg) that is 25 F/g, the device's specific capacitance; four times that is the 100 F/g single-electrode value. Quoting 100 F/g for the device would overstate it four-fold.",
+        "pitfall": "A cell capacitance means something only together with the voltage window it was measured over — report both.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -503,6 +591,36 @@
         "Rewards thick electrodes: a thicker coating on the same footprint gives a larger areal capacitance without the material being any better.",
         "Should be reported alongside the mass loading, or it cannot be interpreted."
       ],
+      "example": {
+        "scenario": "The electrode from the specific-capacitance example — 2.0 mg of activated carbon on a disc with a geometric area of 1.0 cm² (a loading of 2.0 mg/cm²) — discharged at 1.0 mA over 0.8 V in 160 s.",
+        "inputs": {
+          "I": [
+            1.0,
+            "mA"
+          ],
+          "Δt": [
+            160,
+            "s"
+          ],
+          "A": [
+            1.0,
+            "cm²"
+          ],
+          "ΔV": [
+            0.8,
+            "V"
+          ]
+        },
+        "resultUnit": "mF/cm²",
+        "digits": 3,
+        "expect": [
+          198,
+          202
+        ],
+        "interpretation": "{result}. Areal capacitance grows with mass loading: the same carbon at 10 mg/cm² would give about five times more per square centimetre — if it kept performing as well, which thick electrodes often do not. That is why an areal value must always be quoted with its loading.",
+        "pitfall": "Use the geometric footprint of the electrode and say so. Normalising to BET area or to an electrochemically active area gives a different number that cannot be compared with footprint values.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -626,6 +744,36 @@
         "Strongly rate-dependent: a value from one scan rate says little about another.",
         "Faradaic peaks inflate the integral without the material behaving as a capacitor."
       ],
+      "example": {
+        "scenario": "The same 2.0 mg activated-carbon electrode, swept between 0 and 0.8 V at 10 mV/s in the three-electrode cell. Integrating the whole closed loop (anodic and cathodic branches together) gives an area of 2.9 mA·V.",
+        "inputs": {
+          "Aint": [
+            2.9,
+            "mA·V"
+          ],
+          "v": [
+            10,
+            "mV/s"
+          ],
+          "ΔV": [
+            0.8,
+            "V"
+          ],
+          "m": [
+            2.0,
+            "mg"
+          ]
+        },
+        "resultUnit": "F/g",
+        "digits": 3,
+        "expect": [
+          90,
+          91.5
+        ],
+        "interpretation": "{result}, a little below the 100 F/g from charge–discharge. Some difference is normal: the corners of a real voltammogram are rounded by resistance, and those missing corners are missing area. Compare CV and GCD capacitances only at matched timescales, and say which method a reported number came from.",
+        "pitfall": "The area must be the whole closed loop — that is why the equation divides by 2. Integrating one branch and still dividing by 2 halves the result.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.cv"
       ],
@@ -726,6 +874,28 @@
         "This is a lumped resistance at one operating point, not the same quantity as the high-frequency intercept of an impedance spectrum, though the two are often quoted interchangeably.",
         "Strongly affected by contact quality; a rising ESR over a cycling run is as often a fixture problem as a material one."
       ],
+      "example": {
+        "scenario": "The symmetric cell is cycled at 10 mA. At the switch from charge to discharge, the voltage falls abruptly by 40 mV before the linear discharge begins.",
+        "inputs": {
+          "ΔV_IR": [
+            40,
+            "mV"
+          ],
+          "I": [
+            10,
+            "mA"
+          ]
+        },
+        "resultUnit": "Ω",
+        "digits": 3,
+        "expect": [
+          1.99,
+          2.01
+        ],
+        "interpretation": "{result}. The current swung from +10 mA to −10 mA — a change of 20 mA — so the 40 mV step is divided by 2I. The value includes electrolyte, contacts and the fastest part of the electrode's ionic resistance, and it depends on how soon after the switch the voltage was sampled; report that interval with it.",
+        "pitfall": "Dividing by I instead of 2I doubles the ESR. Check which convention a paper used before comparing its ESR with yours.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec",
         "method.cc_charge_discharge"
@@ -827,6 +997,28 @@
         "Same lumped-resistance caveats as the reversal record.",
         "If the rest was too short, part of what is read as an IR step is unfinished relaxation."
       ],
+      "example": {
+        "scenario": "The same cell, this time at rest before the step: the current goes from 0 to 10 mA discharge and the voltage drops instantaneously by 20 mV.",
+        "inputs": {
+          "ΔV_IR": [
+            20,
+            "mV"
+          ],
+          "I": [
+            10,
+            "mA"
+          ]
+        },
+        "resultUnit": "Ω",
+        "digits": 3,
+        "expect": [
+          1.99,
+          2.01
+        ],
+        "interpretation": "{result} — the same ESR as the reversal example. Here the current changed by I, not 2I, so the step is half as large. Both records give the same resistance only when each is used for its own protocol.",
+        "pitfall": "With a slow sampling interval, part of the capacitive response is already inside the 'instantaneous' drop and the ESR comes out high. The high-frequency intercept of an impedance spectrum gives a cleaner series resistance.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec",
         "method.pulse"
@@ -927,6 +1119,28 @@
         "Material-level energy densities calculated from three-electrode data are routinely an order of magnitude above what the packaged device delivers, because they exclude the counter electrode, electrolyte, separator, collectors and packaging.",
         "A number computed from a symmetric-cell capacitance that was itself derived with the factor of four is a material-level figure, not a device one — combining the two silently inflates the result by four."
       ],
+      "example": {
+        "scenario": "The symmetric aqueous cell: its device capacitance is 0.1 F ÷ 4.0 mg = 25 F/g per gram of total active material, discharged over 0.8 V.",
+        "inputs": {
+          "Cs": [
+            25,
+            "F/g"
+          ],
+          "ΔV": [
+            0.8,
+            "V"
+          ]
+        },
+        "resultUnit": "Wh/kg",
+        "digits": 3,
+        "expect": [
+          2.2,
+          2.24
+        ],
+        "interpretation": "{result} per kilogram of active material in both electrodes — a device-level figure on an active-mass basis. Feeding in the single-electrode 100 F/g would have given four times more, the commonest way supercapacitor energies get overstated. A packaged cell delivers only a fraction of an active-mass figure, because current collectors, separator, electrolyte and casing add mass without storing charge.",
+        "pitfall": "Device energy needs the device capacitance divided by the total mass of both electrodes. Because energy goes as ΔV², the window matters more than anything: quote it with every energy.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -1023,6 +1237,28 @@
         "A Ragone plot built from points that mix material-level and device-level normalisation is not interpretable, and this is a common way it happens.",
         "Average power says nothing about whether the device can supply a short high-current pulse."
       ],
+      "example": {
+        "scenario": "The same cell delivers 2.22 Wh/kg (active-mass basis) over an 80 s discharge at 1.0 mA.",
+        "inputs": {
+          "E": [
+            2.22,
+            "Wh/kg"
+          ],
+          "Δt": [
+            80,
+            "s"
+          ]
+        },
+        "resultUnit": "W/kg",
+        "digits": 3,
+        "expect": [
+          99,
+          101
+        ],
+        "interpretation": "{result} — the average power over that discharge, one point on a Ragone plot. Discharging faster raises the power but lowers the energy, as more of the voltage is lost to resistance, so one pair is not a performance claim; a series of pairs across currents is.",
+        "pitfall": "Use the discharge time measured at the same current as the energy, from the same discharge.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -1128,6 +1364,32 @@
         "Half the energy is dissipated internally at matched load, so this is not an operating point anybody would choose.",
         "Extremely sensitive to how R_ESR was measured — see the two ESR records, which differ by a factor of two."
       ],
+      "example": {
+        "scenario": "The same cell: 0.8 V window after the IR drop, an ESR of 2.0 Ω, and 4.0 mg of active material in the two electrodes.",
+        "inputs": {
+          "ΔV": [
+            0.8,
+            "V"
+          ],
+          "R_ESR": [
+            2.0,
+            "Ω"
+          ],
+          "m": [
+            4.0,
+            "mg"
+          ]
+        },
+        "resultUnit": "kW/kg",
+        "digits": 3,
+        "expect": [
+          19.8,
+          20.2
+        ],
+        "interpretation": "{result} — two hundred times the 100 W/kg average power of the previous example. That gap is the point: P_max is a matched-load ceiling, reached when the external load equals the internal resistance and half the voltage is lost inside the cell, at 50% efficiency. It is not a power the device is usefully run at, and it should not be compared with average powers from other work.",
+        "pitfall": "Use the same mass basis as your energy figure (both electrodes for a device claim) and the voltage after the IR drop. Using the full window overstates P_max.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gcd_ec"
       ],
@@ -1210,6 +1472,30 @@
         "Retention over a few thousand cycles at a high rate can look excellent while the same cell fails quickly at a low rate — a high rate spends less time at the potential extremes where degradation happens.",
         "Retention alone hides what changed. Pair it with the resistance trend, which usually moves first."
       ],
+      "example": {
+        "scenario": "The symmetric cell is cycled 10 000 times at 5 A/g. Its device capacitance is 24.0 F/g at cycle 100, once the response has stabilised, and 21.6 F/g at cycle 10 000.",
+        "inputs": {
+          "C_n": [
+            21.6,
+            "same unit for both",
+            "F/g"
+          ],
+          "C_ref": [
+            24.0,
+            "same unit for both",
+            "F/g"
+          ]
+        },
+        "resultUnit": "%",
+        "digits": 3,
+        "expect": [
+          89.9,
+          90.1
+        ],
+        "interpretation": "{result} after 10 000 cycles, relative to cycle 100. Had the capacitance risen over the first cycles as the electrolyte wetted the pores, referencing to cycle 1 — a lower starting value — would report a higher, flattering retention from the same data. The reference cycle is part of the result.",
+        "pitfall": "Retention says nothing about whether the coulombic efficiency stayed high or the resistance stayed low. Report those alongside it.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.long_term_cycling"
       ],
@@ -1331,6 +1617,32 @@
         "First-cycle capacity includes irreversible processes and should not be compared with steady-state cycles.",
         "In a half cell against lithium, the counter electrode is effectively unlimited; a full cell will not reproduce these numbers."
       ],
+      "example": {
+        "scenario": "A LiFePO₄ half cell against lithium metal. The electrode holds 5.0 mg of LiFePO₄ (active material only). Discharged at a constant 0.5 mA, it reaches its 2.5 V cut-off after 1.6 h.",
+        "inputs": {
+          "I": [
+            0.5,
+            "mA"
+          ],
+          "Δt": [
+            1.6,
+            "h"
+          ],
+          "m": [
+            5.0,
+            "mg"
+          ]
+        },
+        "resultUnit": "mAh/g",
+        "digits": 3,
+        "expect": [
+          159,
+          161
+        ],
+        "interpretation": "{result}, about 94% of LiFePO₄'s theoretical 170 mAh/g. It is a half-cell number: lithium metal supplies effectively unlimited lithium, so it describes the cathode material, not a full cell. Against graphite, the lithium consumed in forming the SEI comes out of the cathode, and the delivered capacity is lower.",
+        "pitfall": "m is the active material alone — say whether binder and carbon are excluded. Dividing by the whole electrode mass understates the material; an active-mass figure presented as a device figure overstates the device.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.cc_charge_discharge"
       ],
@@ -1428,6 +1740,28 @@
         "It is an upper bound and nothing else. A measured capacity approaching it should prompt a check of the mass and the current before it prompts a claim.",
         "A measured capacity ABOVE the theoretical value means something is wrong — usually the active mass, the current, or an unaccounted contribution such as electrolyte decomposition or conductive carbon."
       ],
+      "example": {
+        "scenario": "Graphite takes up at most one lithium per six carbons, forming LiC₆. Per formula unit of the host, C₆: n = 1 electron and M = 6 × 12.011 = 72.066 g/mol.",
+        "inputs": {
+          "n": [
+            1,
+            "electrons"
+          ],
+          "M": [
+            72.066,
+            "g/mol"
+          ]
+        },
+        "resultUnit": "mAh/g",
+        "digits": 3,
+        "expect": [
+          371,
+          373
+        ],
+        "interpretation": "{result} — graphite's familiar theoretical capacity. It is per gram of carbon in the delithiated state, because that is what you weigh when you make the electrode. Using the molar mass of LiC₆ (79.0 g/mol) would give 339 mAh/g, a different basis, and here the wrong one. A measured capacity above the theoretical value is a red flag for the mass or the current, not a discovery.",
+        "pitfall": "n and M must refer to the same formula unit: n = 1 per C₆ with M = 72.07 g/mol, or n = 1/6 per C with M = 12.01 g/mol. Both give the same answer; mixing them does not.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [],
       "relatedFormulaIds": [
         "formula.specific_capacity"
@@ -1508,6 +1842,30 @@
         "First-cycle efficiency is dominated by irreversible processes such as SEI formation and must not be pooled with steady-state cycles.",
         "Small errors matter: 99.9% per cycle still loses about 37% of capacity over a thousand cycles."
       ],
+      "example": {
+        "scenario": "The LiFePO₄ half cell at cycle 50: 159.4 mAh/g on charge, then 158.6 mAh/g on discharge.",
+        "inputs": {
+          "Q_dis": [
+            158.6,
+            "same unit for both",
+            "mAh/g"
+          ],
+          "Q_ch": [
+            159.4,
+            "same unit for both",
+            "mAh/g"
+          ]
+        },
+        "resultUnit": "%",
+        "digits": 4,
+        "expect": [
+          99.45,
+          99.55
+        ],
+        "interpretation": "{result}. In a half cell this can coexist with perfectly stable capacity, because the lithium lost each cycle is replaced from the lithium-metal counter electrode. In a full cell with a finite lithium inventory, if all of that 0.5% per cycle were lithium loss, 0.995¹⁰⁰ ≈ 0.61 — only about 61% of the lithium would remain after 100 cycles.",
+        "pitfall": "In an anode half cell against lithium the naming flips: the efficiency is delithiation capacity ÷ lithiation capacity. Say which you divided by which.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.coulombic_efficiency"
       ],
@@ -1591,6 +1949,30 @@
         "Rate-dependent: comparing efficiencies measured at different rates compares polarisation, not the cells.",
         "A CC–CV charge and a CC-only discharge are not symmetric steps, and the efficiency between them mixes protocol with cell behaviour."
       ],
+      "example": {
+        "scenario": "The same cycle, with energies from integrating V·I over time: 552 mWh/g put in on charge, 536 mWh/g taken out on discharge.",
+        "inputs": {
+          "E_dis": [
+            536,
+            "same unit for both",
+            "mWh/g"
+          ],
+          "E_ch": [
+            552,
+            "same unit for both",
+            "mWh/g"
+          ]
+        },
+        "resultUnit": "%",
+        "digits": 3,
+        "expect": [
+          97.0,
+          97.2
+        ],
+        "interpretation": "{result}, against a coulombic efficiency of 99.5% on the same cycle. The gap of about 2.4 points is the voltage hysteresis between charge and discharge — energy lost as heat to polarisation, not charge lost to side reactions. Watch that gap over cycling: if it widens while the coulombic efficiency holds, the cell's resistance is rising.",
+        "pitfall": "Integrate V·I for each half-cycle. Multiplying capacities by one nominal voltage hides exactly the polarisation this number is meant to reveal.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.cc_charge_discharge"
       ],
@@ -1671,6 +2053,30 @@
         "Retention says nothing about the mechanism. Pair it with the coulombic efficiency trend and the resistance trend, which usually move first.",
         "High-rate cycling can show excellent retention simply because the cell spends less time at the potential extremes."
       ],
+      "example": {
+        "scenario": "The LiFePO₄ half cell cycled at 1C delivers 152.0 mAh/g at cycle 5 (after formation) and 140.8 mAh/g at cycle 500.",
+        "inputs": {
+          "Q_n": [
+            140.8,
+            "same unit for both",
+            "mAh/g"
+          ],
+          "Q_ref": [
+            152.0,
+            "same unit for both",
+            "mAh/g"
+          ]
+        },
+        "resultUnit": "%",
+        "digits": 3,
+        "expect": [
+          92.5,
+          92.7
+        ],
+        "interpretation": "{result} at cycle 500 relative to cycle 5, at 1C, in a half cell — every part of that sentence belongs with the number. The same electrode in a full cell, with a finite lithium inventory, would usually retain less.",
+        "pitfall": "Quote the reference cycle, the rate and the cell type with every retention figure.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.capacity_retention",
         "method.long_term_cycling"
@@ -1768,6 +2174,28 @@
         "For materials with no well-defined nominal capacity — most carbons in supercapacitor use — current density is the clearer quantity.",
         "A C-rate defined against the wrong nominal capacity is a common route to an unintended overcurrent."
       ],
+      "example": {
+        "scenario": "The LiFePO₄ electrode holds 5.0 mg of active material. Taking the theoretical 170 mAh/g as nominal, its capacity is 0.85 mAh. It is cycled at 0.5 mA.",
+        "inputs": {
+          "I": [
+            0.5,
+            "mA"
+          ],
+          "Q_nom": [
+            0.85,
+            "mAh"
+          ]
+        },
+        "resultUnit": "C (per hour)",
+        "digits": 3,
+        "expect": [
+          0.585,
+          0.59
+        ],
+        "interpretation": "{result} — about C/1.7: on the theoretical basis, a full discharge would take 1.7 h. Had the nominal capacity been the 160 mAh/g this electrode actually delivers (0.80 mAh), the same current would be called 0.63C. Neither is wrong; leaving the basis unstated is.",
+        "pitfall": "The nominal capacity is a choice — theoretical, rated or measured. Write the basis next to every C-rate.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.rate_capability"
       ],
@@ -1866,6 +2294,28 @@
         "Same basis problem as the C-rate itself: the answer is only as meaningful as the nominal capacity that went in.",
         "For a new material there is no reliable nominal capacity until it has been measured, so the first rate study is necessarily provisional."
       ],
+      "example": {
+        "scenario": "You want to cycle a graphite half cell at C/10. The electrode carries 3.2 mg of graphite, and you take 1C as 372 mAh/g (theoretical): 3.2 mg × 372 mAh/g = 1.19 mAh.",
+        "inputs": {
+          "Crate": [
+            0.1,
+            "C (per hour)"
+          ],
+          "Q_nom": [
+            1.19,
+            "mAh"
+          ]
+        },
+        "resultUnit": "µA",
+        "digits": 3,
+        "expect": [
+          118,
+          120
+        ],
+        "interpretation": "Set the channel to {result}. Write down how you got it — C/10 on 372 mAh/g and 3.2 mg — because the current alone does not tell anyone what rate you meant, and check that it sits comfortably inside the channel's selected current range, where its accuracy is specified.",
+        "pitfall": "Use the mass of graphite alone, not binder and carbon black, or the current will be set for a rate you are not running.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.rate_capability"
       ],
@@ -1957,6 +2407,28 @@
         "Says nothing about thickness or porosity, which is what actually governs transport through the electrode.",
         "Uniformity is assumed; a coating with thin edges has a loading that is an average of quite different local values."
       ],
+      "example": {
+        "scenario": "A 12 mm diameter electrode disc (area π × 0.6² = 1.131 cm²) carries 2.6 mg of active material.",
+        "inputs": {
+          "m": [
+            2.6,
+            "mg"
+          ],
+          "A": [
+            1.131,
+            "cm²"
+          ]
+        },
+        "resultUnit": "mg/cm²",
+        "digits": 3,
+        "expect": [
+          2.29,
+          2.31
+        ],
+        "interpretation": "{result} — a research-scale loading; commercial electrodes are typically several times heavier. Results at low loading usually look better, because ions have shorter paths to travel, which is why this number must accompany every gravimetric result.",
+        "pitfall": "Subtract the mean mass of several blank discs punched from the same foil, not one blank from a different roll — foil thickness varies, and at a few milligrams it matters.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [],
       "relatedFormulaIds": [
         "formula.areal_capacitance",
@@ -2057,6 +2529,28 @@
         "Geometric current density understates the true interfacial current density on a rough or porous electrode, often by a large factor — which is why apparent activity can be improved by roughening alone.",
         "In a Tafel analysis the normalisation basis directly shifts the extracted exchange current density."
       ],
+      "example": {
+        "scenario": "An electrocatalyst film on a 5 mm diameter glassy-carbon disc (0.196 cm²) is held at a current of 1.96 mA.",
+        "inputs": {
+          "I": [
+            1.96,
+            "mA"
+          ],
+          "A": [
+            0.196,
+            "cm²"
+          ]
+        },
+        "resultUnit": "mA/cm²",
+        "digits": 3,
+        "expect": [
+          9.95,
+          10.05
+        ],
+        "interpretation": "{result} on the geometric area of the disc — the benchmark current density at which water-splitting electrocatalysts are often compared. Normalised to the catalyst's electrochemically active area instead, the same current would give a much smaller number that cannot be compared with geometric values.",
+        "pitfall": "Compute the area from the diameter you actually have, A = πd²/4. A 5 mm disc is 0.196 cm², not 0.25 or 0.5.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [],
       "relatedFormulaIds": [
         "formula.specific_current",
@@ -2151,6 +2645,28 @@
         "Not directly comparable with an areal current density; a study should report both or state which it uses throughout.",
         "At very low mass loading a given A/g corresponds to a tiny absolute current, where instrument resolution and leakage become significant."
       ],
+      "example": {
+        "scenario": "The 2.0 mg activated-carbon electrode from the supercapacitor examples is discharged at 1.0 mA.",
+        "inputs": {
+          "I": [
+            1.0,
+            "mA"
+          ],
+          "m": [
+            2.0,
+            "mg"
+          ]
+        },
+        "resultUnit": "A/g",
+        "digits": 3,
+        "expect": [
+          0.499,
+          0.501
+        ],
+        "interpretation": "{result}, the usual way to state the rate for a supercapacitor electrode. A capacitance at 0.5 A/g and one at 10 A/g are not comparable — capacitance usually falls as the specific current rises.",
+        "pitfall": "For a symmetric device, say whether m is one electrode or both: the same current is 0.5 A/g per electrode or 0.25 A/g per total mass.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [],
       "relatedFormulaIds": [
         "formula.current_density",
@@ -2314,6 +2830,44 @@
         "The area used must be the electrochemically active area; a geometric area on a rough electrode inflates D.",
         "Verify the √v proportionality across the scan-rate range before using it — if i_p is not linear in √v, the model does not apply."
       ],
+      "example": {
+        "scenario": "A standard check of a working electrode: 1.0 mM potassium ferricyanide in 0.1 M KCl, at a 3 mm glassy-carbon disc (0.0707 cm²), swept at 100 mV/s and 25 °C. For D, a typical literature value for ferricyanide in aqueous KCl: 7.0 × 10⁻⁶ cm²/s.",
+        "inputs": {
+          "n": [
+            1,
+            "electrons"
+          ],
+          "A": [
+            0.0707,
+            "cm²"
+          ],
+          "Cb": [
+            1.0,
+            "mM"
+          ],
+          "v": [
+            100,
+            "mV/s"
+          ],
+          "D": [
+            7e-06,
+            "cm²/s"
+          ],
+          "T": [
+            25,
+            "°C"
+          ]
+        },
+        "resultUnit": "µA",
+        "digits": 3,
+        "expect": [
+          15.7,
+          16.1
+        ],
+        "interpretation": "{result} is what a reversible, diffusion-controlled one-electron couple should give. Compare it with the measured peak current after baseline correction: close agreement, together with a peak current proportional to √v and a peak separation near 60 mV, says the electrode is clean and behaving. A measured value well below it points to a smaller active area (fouling, poor polishing) or slower kinetics.",
+        "pitfall": "1 mM is 1 mol/m³, and the calculator converts it. With the 2.69 × 10⁵ shortcut the concentration must be in mol/cm³ (1 mM = 1 × 10⁻⁶ mol/cm³) — entering 1 for 1 mM there makes the answer a million times too large.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.cv"
       ],
@@ -2445,6 +2999,36 @@
         "Holds only over the scan-rate window actually measured, and b commonly drifts with rate as one process gives way to another.",
         "Reporting a b-value without the scan-rate range and the potential at which it was evaluated makes it uninterpretable."
       ],
+      "example": {
+        "scenario": "At a fixed potential of 0.4 V, a pseudocapacitive oxide electrode carries 0.50 mA at 10 mV/s and 3.15 mA at 100 mV/s.",
+        "inputs": {
+          "i1": [
+            0.5,
+            "mA"
+          ],
+          "v1": [
+            10,
+            "mV/s"
+          ],
+          "i2": [
+            3.15,
+            "mA"
+          ],
+          "v2": [
+            100,
+            "mV/s"
+          ]
+        },
+        "resultUnit": "—",
+        "digits": 3,
+        "expect": [
+          0.795,
+          0.805
+        ],
+        "interpretation": "b = {result}: between the limits of 0.5 (current limited by semi-infinite diffusion) and 1 (surface-controlled, capacitor-like current). An intermediate value means the current is mixed. It does not identify the mechanism, and two scan rates cannot show whether b itself changes with scan rate — fit log i against log v over at least five scan rates and report the range.",
+        "pitfall": "Take both currents at the same potential, not at each curve's peak. Peaks shift with scan rate, and comparing currents at different potentials mixes that shift into b.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.cv"
       ],
@@ -2548,6 +3132,32 @@
         "Not applicable to predominantly capacitive systems such as EDLC electrodes, where there is no faradaic reaction for the slope to describe.",
         "A measured slope is only comparable with this prediction if the measurement was iR-corrected and the fitting range was reported."
       ],
+      "example": {
+        "scenario": "What slope does a rate-determining first electron transfer (α = 0.5, n = 1) predict in a cell heated to 60 °C?",
+        "inputs": {
+          "α": [
+            0.5,
+            "—"
+          ],
+          "n": [
+            1,
+            "electrons"
+          ],
+          "T": [
+            60,
+            "°C"
+          ]
+        },
+        "resultUnit": "mV/dec",
+        "digits": 3,
+        "expect": [
+          131.8,
+          132.6
+        ],
+        "interpretation": "{result} at 60 °C, against 118 mV/dec at 25 °C. The predicted slope scales with absolute temperature, so measured Tafel slopes are comparable only at the same temperature — a heated cell does not change mechanism just because its slope rose.",
+        "pitfall": "A measured slope close to a predicted value is consistent with a mechanism, not proof of it: different mechanisms can predict the same slope, and uncorrected iR drop or mass transport bends the line.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.tafel"
       ],
@@ -2671,6 +3281,36 @@
         "An open-circuit potential that disagrees with the Nernst prediction usually means a mixed potential, a slow process that has not equilibrated, or a reference electrode problem — not that the equation is wrong.",
         "Does not apply to a cell passing current."
       ],
+      "example": {
+        "scenario": "A zinc electrode in a dilute solution where the Zn²⁺ activity is 0.01. For Zn²⁺ + 2e⁻ → Zn: E° = −0.762 V vs SHE, n = 2, and Q = 1/a(Zn²⁺) = 100.",
+        "inputs": {
+          "E0": [
+            -0.762,
+            "V"
+          ],
+          "n": [
+            2,
+            "electrons"
+          ],
+          "T": [
+            25,
+            "°C"
+          ],
+          "Q": [
+            100,
+            "—"
+          ]
+        },
+        "resultUnit": "V",
+        "digits": 3,
+        "expect": [
+          -0.8215,
+          -0.8205
+        ],
+        "interpretation": "{result} vs SHE: 59 mV below E°, because the Zn²⁺ activity is a hundred times below its standard value. This is an equilibrium potential; a zinc electrode plating or stripping under current sits away from it by the overpotential and the iR drop. In the concentrated electrolytes zinc batteries use (1–2 M ZnSO₄), activity coefficients are far from 1, and substituting concentration for activity stops being a fair approximation.",
+        "pitfall": "Write Q for the reaction as written, products over reactants: for Zn²⁺ + 2e⁻ → Zn, Q = 1/a(Zn²⁺). Inverting Q flips the sign of the correction.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.ocp"
       ],
@@ -2795,6 +3435,36 @@
         "The conversion cannot repair a junction potential, which is a separate and often larger error.",
         "Publishing potentials without stating the reference and the conversion used is one of the most common reproducibility failures in electrocatalysis."
       ],
+      "example": {
+        "scenario": "An oxygen-evolution catalyst in 1.0 M KOH (pH taken as 14) reaches 10 mA/cm² at 0.60 V against an Ag/AgCl reference whose potential is 0.197 V vs SHE (saturated KCl). The potential is already iR-corrected.",
+        "inputs": {
+          "E_meas": [
+            0.6,
+            "V"
+          ],
+          "E0_ref": [
+            0.197,
+            "V"
+          ],
+          "pH": [
+            14,
+            "pH"
+          ],
+          "T": [
+            25,
+            "°C"
+          ]
+        },
+        "resultUnit": "V",
+        "digits": 4,
+        "expect": [
+          1.62,
+          1.63
+        ],
+        "interpretation": "{result} vs RHE. The oxygen evolution reaction's equilibrium potential is 1.23 V vs RHE, so this is an overpotential of about 0.40 V at 10 mA/cm². The pH term carries real weight: an error of 0.2 pH units in a 'pH 14' electrolyte moves the converted potential by about 12 mV. Calibrating the reference against a reversible hydrogen electrode in the same electrolyte avoids both the pH and the reference-potential assumptions.",
+        "pitfall": "Use the potential of your own reference electrode and filling solution. Ag/AgCl in saturated, 3 M and 1 M KCl differ by tens of millivolts.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.ocp"
       ],
@@ -2937,6 +3607,40 @@
         "Values from EIS, GITT and CV on the same material commonly disagree by one to two orders of magnitude, because each embeds different assumptions. Report which method produced the number.",
         "Not applicable to porous or composite electrodes without an explicit argument that the Warburg region really is diffusion."
       ],
+      "example": {
+        "scenario": "A LiFePO₄ composite electrode with a 1.13 cm² geometric area. In the low-frequency Warburg region, a fit of Z′ against ω^(−1/2) gives σ = 120 Ω·s^−½. The lithium concentration in LiFePO₄, from its density and molar mass: 3.6 g/cm³ ÷ 157.76 g/mol = 0.0228 mol/cm³ = 22.8 mol/L.",
+        "inputs": {
+          "σ": [
+            120,
+            "Ω·s^-½"
+          ],
+          "A": [
+            1.13,
+            "cm²"
+          ],
+          "n": [
+            1,
+            "electrons"
+          ],
+          "Cb": [
+            22.8,
+            "mol/L"
+          ],
+          "T": [
+            25,
+            "°C"
+          ]
+        },
+        "resultUnit": "cm²/s",
+        "digits": 3,
+        "expect": [
+          3.5e-15,
+          3.9e-15
+        ],
+        "interpretation": "{result} — an apparent diffusion coefficient. The area entered is the geometric footprint, but lithium enters through the surface of every particle, an area many times larger; since D scales as 1/A², using the true interfacial area would lower D by the square of that ratio. Reported values for LiFePO₄ span several orders of magnitude largely for reasons like this. Use the number to compare electrodes treated identically, not as a material constant.",
+        "pitfall": "σ is the slope of Z′ against ω^(−1/2), with ω in rad/s. Using frequency f instead of ω changes σ by √(2π), and D by 2π.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.eis"
       ],
@@ -3078,6 +3782,36 @@
         "Gives a different D at every state of charge; a single quoted value is a summary of a curve and should be presented as such.",
         "GITT, EIS and CV routinely disagree by orders of magnitude on the same material. Always state the method."
       ],
+      "example": {
+        "scenario": "One GITT step on a cathode with particles of about 5 µm radius: a 10 min current pulse, an IR-free voltage change during the pulse of ΔE_τ = 40 mV, and a change in the relaxed voltage across the step of ΔE_s = 8 mV.",
+        "inputs": {
+          "τ": [
+            10,
+            "min"
+          ],
+          "L": [
+            5,
+            "µm"
+          ],
+          "ΔE_s": [
+            8,
+            "mV"
+          ],
+          "ΔE_τ": [
+            40,
+            "mV"
+          ]
+        },
+        "resultUnit": "cm²/s",
+        "digits": 3,
+        "expect": [
+          2.08e-11,
+          2.16e-11
+        ],
+        "interpretation": "{result}. Now check the condition the equation needs: L²/D = (5 µm)² ÷ D ≈ 1.2 × 10⁴ s, about twenty times the 600 s pulse, so τ ≪ L²/D holds — just. L is the least certain input: across a powder with radii from 2 to 8 µm, D changes by a factor of 16 between those ends, because D scales as L².",
+        "pitfall": "ΔE_τ must exclude the instantaneous IR step at the start of the pulse. Including it inflates ΔE_τ and, because the ratio is squared, understates D badly.",
+        "provenance": "illustrative"
+      },
       "measuredBy": [
         "method.gitt"
       ],
@@ -3092,6 +3826,1814 @@
         "kinetics"
       ],
       "provides": "D"
+    },
+    {
+      "id": "formula.bragg_d_spacing",
+      "name": "Interplanar spacing from a diffraction peak (Bragg's law)",
+      "domain": "characterisation",
+      "derivedFrom": "XRD",
+      "plainText": "d = n × λ / (2 × sin θ),  where θ = 2θ ÷ 2",
+      "latex": "d = \\dfrac{n\\lambda}{2\\sin\\theta}",
+      "expression": "n*λ/(2*sin(two_θ/2))",
+      "aliases": [
+        "Bragg's law",
+        "Bragg equation",
+        "d-spacing",
+        "interplanar spacing",
+        "lattice spacing"
+      ],
+      "variables": [
+        {
+          "symbol": "n",
+          "name": "Order of the reflection",
+          "siUnit": "dimensionless",
+          "units": [
+            {
+              "u": "—",
+              "f": 1
+            }
+          ],
+          "default": 1,
+          "note": "Almost always 1 with modern indexing, which folds higher orders into the Miller indices: the second-order reflection from (001) planes is indexed as (002)."
+        },
+        {
+          "symbol": "λ",
+          "name": "X-ray wavelength",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "Å",
+              "f": 1e-10
+            },
+            {
+              "u": "nm",
+              "f": 1e-09
+            }
+          ],
+          "default": 1.5406,
+          "note": "Cu Kα₁ is 1.5406 Å (a Kα₁/Kα₂ weighted mean of 1.5418 Å is also used). Use the wavelength of YOUR source — Co, Mo and Ag anodes differ widely."
+        },
+        {
+          "symbol": "two_θ",
+          "display": "2θ",
+          "name": "Peak position, as read from the pattern (2θ)",
+          "siUnit": "rad",
+          "units": [
+            {
+              "u": "°",
+              "f": 0.017453292519943295
+            },
+            {
+              "u": "rad",
+              "f": 1
+            }
+          ],
+          "default": 26.5,
+          "note": "Enter the 2θ value read off the diffractogram — the calculator halves it. Halving it yourself and entering the result is the classic factor-of-two error."
+        }
+      ],
+      "result": {
+        "name": "Interplanar spacing d",
+        "siUnit": "m",
+        "units": [
+          {
+            "u": "Å",
+            "f": 1e-10
+          },
+          {
+            "u": "nm",
+            "f": 1e-09
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (crystal structure)",
+        "note": "Valid for any crystalline phase that gives a sharp, indexed reflection. The peak angle must be free of instrument zero offset and specimen displacement: a sample surface sitting a fraction of a millimetre off the goniometer axis shifts peaks enough to change d in the third decimal place."
+      },
+      "assumptions": [
+        "Elastic scattering from a family of parallel lattice planes, with the peak position taken as a fitted peak centre.",
+        "One known wavelength. If Kα₂ is neither stripped nor fitted, the centre of a high-angle peak is a weighted Kα₁/Kα₂ position.",
+        "The 2θ axis is calibrated and the sample surface lies on the goniometer axis."
+      ],
+      "limitations": [
+        "A d-spacing alone does not identify a phase: many phases have a reflection near any given spacing. Identification needs the whole pattern matched against a reference database.",
+        "A shift in d can come from strain, composition (solid solution, intercalation), temperature or misalignment. Telling them apart needs controls such as an internal standard.",
+        "For broad bands — hard carbons, very small crystallites — the apparent maximum is distorted by angle-dependent intensity factors, so d is an average with a large uncertainty, not a precise lattice parameter."
+      ],
+      "example": {
+        "scenario": "Graphite's strongest reflection, (002), appears at 2θ = 26.5° in a pattern recorded with Cu Kα₁ radiation (λ = 1.5406 Å).",
+        "inputs": {
+          "n": [
+            1,
+            "—"
+          ],
+          "λ": [
+            1.5406,
+            "Å"
+          ],
+          "two_θ": [
+            26.5,
+            "°"
+          ]
+        },
+        "resultUnit": "Å",
+        "digits": 4,
+        "expect": [
+          3.355,
+          3.367
+        ],
+        "interpretation": "{result} — the spacing between graphene layers, close to the 3.354 Å of well-ordered graphite. Hard carbons show instead a broad (002) band at a lower angle, typically about 22–24°, which corresponds to a larger average interlayer spacing of roughly 3.7–4.0 Å. A broad band gives an average spacing, not a precise one.",
+        "pitfall": "Entering the Bragg angle θ (13.25°) in the 2θ box gives about 6.7 Å — twice the true spacing.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.scherrer_crystallite_size",
+        "formula.saed_d_spacing"
+      ],
+      "relatedIds": [
+        "technique.xrd"
+      ],
+      "tags": [
+        "XRD",
+        "structure",
+        "d-spacing"
+      ],
+      "provides": "d"
+    },
+    {
+      "id": "formula.scherrer_crystallite_size",
+      "name": "Crystallite size from peak broadening (Scherrer equation)",
+      "domain": "characterisation",
+      "derivedFrom": "XRD",
+      "plainText": "τ = K × λ / (β × cos θ),  β in radians of 2θ, θ = 2θ ÷ 2",
+      "latex": "\\tau = \\dfrac{K\\lambda}{\\beta\\cos\\theta}",
+      "expression": "K*λ/(β*cos(two_θ/2))",
+      "aliases": [
+        "Scherrer equation",
+        "crystallite size",
+        "XRD crystallite size",
+        "peak broadening"
+      ],
+      "variables": [
+        {
+          "symbol": "K",
+          "name": "Shape factor",
+          "siUnit": "dimensionless",
+          "units": [
+            {
+              "u": "—",
+              "f": 1
+            }
+          ],
+          "default": 0.9,
+          "note": "0.9 is customary for FWHM and roughly equiaxed crystallites; values from about 0.6 to 2 appear in the literature depending on crystallite shape and how the width is defined. Report the value used."
+        },
+        {
+          "symbol": "λ",
+          "name": "X-ray wavelength",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "Å",
+              "f": 1e-10
+            },
+            {
+              "u": "nm",
+              "f": 1e-09
+            }
+          ],
+          "default": 1.5406
+        },
+        {
+          "symbol": "β",
+          "name": "Peak width (FWHM) after removing the instrument's own broadening",
+          "siUnit": "rad",
+          "units": [
+            {
+              "u": "°",
+              "f": 0.017453292519943295
+            },
+            {
+              "u": "rad",
+              "f": 1
+            }
+          ],
+          "default": 0.4,
+          "note": "Measure the instrument's width on a strain-free standard such as LaB₆ or Si at a similar angle; for Gaussian profiles β² = β_observed² − β_instrument². Without this correction the size comes out too small, badly so above about 100 nm."
+        },
+        {
+          "symbol": "two_θ",
+          "display": "2θ",
+          "name": "Peak position (2θ)",
+          "siUnit": "rad",
+          "units": [
+            {
+              "u": "°",
+              "f": 0.017453292519943295
+            },
+            {
+              "u": "rad",
+              "f": 1
+            }
+          ],
+          "default": 25.3
+        }
+      ],
+      "result": {
+        "name": "Mean crystallite size τ",
+        "siUnit": "m",
+        "units": [
+          {
+            "u": "nm",
+            "f": 1e-09
+          },
+          {
+            "u": "Å",
+            "f": 1e-10
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (crystallite size, not particle size)",
+        "note": "For crystallites below roughly 100–200 nm, where size broadening is large compared with the instrument's. If microstrain also broadens the peak, all of it is attributed to size and the result underestimates the true size."
+      },
+      "assumptions": [
+        "All of the corrected broadening comes from finite crystallite size — none from microstrain, stacking faults or compositional variation.",
+        "The instrument's contribution has been removed using a standard measured under the same conditions.",
+        "One population of roughly equiaxed crystallites; the result is a volume-weighted mean thickness along the scattering direction."
+      ],
+      "limitations": [
+        "Crystallite size is not particle size: a 1 µm particle made of 20 nm crystallites gives 20 nm here. Compare with SEM or TEM before writing 'nanoparticles'.",
+        "Strain broadening grows as tan θ while size broadening grows as 1/cos θ; separating them needs several reflections (a Williamson–Hall analysis) or whole-pattern fitting, not one peak.",
+        "Not meaningful for the broad (002) band of a hard carbon, whose width reflects stacking disorder as much as size."
+      ],
+      "example": {
+        "scenario": "The (101) reflection of an anatase TiO₂ nanopowder appears at 2θ = 25.3° (Cu Kα₁, 1.5406 Å) with a FWHM of 0.58°. A LaB₆ standard gives an instrumental width of 0.29° at that angle, so for Gaussian profiles the corrected width is √(0.58² − 0.29²) = 0.50°.",
+        "inputs": {
+          "K": [
+            0.9,
+            "—"
+          ],
+          "λ": [
+            1.5406,
+            "Å"
+          ],
+          "β": [
+            0.5,
+            "°"
+          ],
+          "two_θ": [
+            25.3,
+            "°"
+          ]
+        },
+        "resultUnit": "nm",
+        "digits": 3,
+        "expect": [
+          16.1,
+          16.5
+        ],
+        "interpretation": "{result} — the mean size of the coherently diffracting domains, assuming no strain broadening. Without the instrument correction (β = 0.58°) the same peak would give about 14 nm. If SEM shows 200 nm particles, each one is an aggregate of these domains, not a single crystal.",
+        "pitfall": "β must be in radians of 2θ and θ is half the peak position. Entering a width in degrees as if it were radians makes the size 57 times too small — the unit selector is there for that.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.bragg_d_spacing",
+        "formula.particle_size_from_ssa"
+      ],
+      "relatedIds": [
+        "technique.xrd",
+        "technique.tem",
+        "technique.sem"
+      ],
+      "tags": [
+        "XRD",
+        "crystallite size",
+        "nanocrystalline"
+      ],
+      "provides": "τ"
+    },
+    {
+      "id": "formula.bet_surface_area",
+      "name": "Specific surface area from the BET monolayer capacity",
+      "domain": "characterisation",
+      "derivedFrom": "BET",
+      "plainText": "S = (V_m / V_mol) × N_A × σ",
+      "latex": "S = \\dfrac{V_m}{V_{\\mathrm{mol}}} N_A \\sigma",
+      "expression": "V_m*NA*σ/V_mol",
+      "aliases": [
+        "BET surface area",
+        "specific surface area",
+        "SSA",
+        "monolayer capacity"
+      ],
+      "variables": [
+        {
+          "symbol": "V_m",
+          "name": "Monolayer capacity: gas volume at STP per gram of sample",
+          "siUnit": "m³/kg",
+          "units": [
+            {
+              "u": "cm³(STP)/g",
+              "f": 0.001
+            }
+          ],
+          "default": 100,
+          "note": "From the BET fit, not read off the isotherm. Choose the fitting range with the Rouquerol criteria — for microporous materials it lies well below the classic 0.05–0.30 P/P₀."
+        },
+        {
+          "symbol": "σ",
+          "name": "Cross-sectional area of one adsorbed molecule",
+          "siUnit": "m²",
+          "units": [
+            {
+              "u": "nm²",
+              "f": 1e-18
+            },
+            {
+              "u": "Å²",
+              "f": 1e-20
+            }
+          ],
+          "default": 0.162,
+          "note": "0.162 nm² for N₂ at 77 K, a conventional value. IUPAC (2015) recommends argon at 87 K (0.142 nm²) for many porous materials, because N₂'s quadrupole interacts specifically with polar surfaces."
+        },
+        {
+          "symbol": "V_mol",
+          "name": "Molar volume of an ideal gas at STP",
+          "siUnit": "m³/mol",
+          "units": [
+            {
+              "u": "cm³/mol",
+              "f": 1e-06
+            },
+            {
+              "u": "L/mol",
+              "f": 0.001
+            }
+          ],
+          "default": 22414,
+          "note": "22 414 cm³/mol at 0 °C and 1 atm. Use the reference state your instrument reports volumes in."
+        }
+      ],
+      "result": {
+        "name": "BET specific surface area",
+        "siUnit": "m²/kg",
+        "units": [
+          {
+            "u": "m²/g",
+            "f": 1000
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (per gram of degassed sample)",
+        "note": "Formally valid for multilayer physisorption on non-porous or mesoporous surfaces (type II and IVa isotherms). For microporous materials — activated carbons, many hard carbons, MOFs — the BET area is not a true surface area: report it as a 'BET area' obtained with the Rouquerol criteria, for comparison only."
+      },
+      "assumptions": [
+        "The BET model holds over the fitted range: adsorption in layers on a uniform surface, without lateral interactions.",
+        "The monolayer is close-packed with the stated area per molecule.",
+        "The sample was fully degassed and weighed after degassing."
+      ],
+      "limitations": [
+        "In micropores, filling occurs at pressures where the model assumes a monolayer is still forming, so the 'area' is best treated as a comparative number.",
+        "Area accessible to N₂ at 77 K is not the area wetted by an electrolyte, nor the electrochemically active area — capacitance does not scale in proportion to BET area.",
+        "The degassing temperature and time change the result and must be reported."
+      ],
+      "example": {
+        "scenario": "The BET fit of an activated carbon's N₂ isotherm at 77 K, over a P/P₀ range chosen with the Rouquerol criteria, gives a monolayer capacity of 230 cm³(STP)/g.",
+        "inputs": {
+          "V_m": [
+            230,
+            "cm³(STP)/g"
+          ],
+          "σ": [
+            0.162,
+            "nm²"
+          ],
+          "V_mol": [
+            22414,
+            "cm³/mol"
+          ]
+        },
+        "resultUnit": "m²/g",
+        "digits": 4,
+        "expect": [
+          995,
+          1006
+        ],
+        "interpretation": "{result}. A quick check for N₂: S ≈ 4.35 × V_m. For a microporous carbon like this one, report it as a BET area with its P/P₀ range rather than as 'the surface area', and do not expect capacitance to scale with it — part of that area can sit in pores the electrolyte's ions cannot reach.",
+        "pitfall": "V_m comes from the slope and intercept of the linearised BET plot, not from the volume adsorbed at some chosen pressure on the isotherm.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.particle_size_from_ssa"
+      ],
+      "relatedIds": [
+        "technique.bet"
+      ],
+      "tags": [
+        "BET",
+        "surface area",
+        "porosity"
+      ],
+      "provides": "S"
+    },
+    {
+      "id": "formula.particle_size_from_ssa",
+      "name": "Equivalent spherical diameter from surface area",
+      "domain": "characterisation",
+      "derivedFrom": "BET",
+      "plainText": "d = 6 / (ρ × S)",
+      "latex": "d = \\dfrac{6}{\\rho S}",
+      "expression": "6/(ρ*S)",
+      "aliases": [
+        "BET particle size",
+        "equivalent spherical diameter",
+        "surface-area diameter"
+      ],
+      "variables": [
+        {
+          "symbol": "ρ",
+          "name": "True (skeletal) density of the solid",
+          "siUnit": "kg/m³",
+          "units": [
+            {
+              "u": "g/cm³",
+              "f": 1000
+            }
+          ],
+          "default": 3.6,
+          "note": "The density of the solid itself — from helium pycnometry or the crystal structure — not the tap or bulk density of the powder."
+        },
+        {
+          "symbol": "S",
+          "name": "Specific surface area",
+          "siUnit": "m²/kg",
+          "units": [
+            {
+              "u": "m²/g",
+              "f": 1000
+            }
+          ],
+          "default": 15
+        }
+      ],
+      "result": {
+        "name": "Equivalent spherical diameter",
+        "siUnit": "m",
+        "units": [
+          {
+            "u": "nm",
+            "f": 1e-09
+          },
+          {
+            "u": "µm",
+            "f": 1e-06
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (powder)",
+        "note": "Valid for dense, non-porous particles of roughly uniform size. Internal porosity, roughness or a high-surface-area coating (such as carbon on LiFePO₄) inflates S and makes the calculated diameter too small."
+      },
+      "assumptions": [
+        "Particles are solid spheres, for which S = 6/(ρd).",
+        "All particles share one diameter — otherwise d is a surface-weighted mean of the distribution.",
+        "All the area measured by gas adsorption is external surface; there are no internal pores."
+      ],
+      "limitations": [
+        "Agglomeration hides contact areas from the gas, so the result can exceed the primary particle size.",
+        "One number for what is always a distribution — compare with image analysis of SEM or TEM, or with laser diffraction.",
+        "For a composite such as carbon-coated material, S and ρ are composite properties and the result describes neither component."
+      ],
+      "example": {
+        "scenario": "A carbon-free LiFePO₄ powder (crystallographic density about 3.6 g/cm³) has a BET area of 15 m²/g.",
+        "inputs": {
+          "ρ": [
+            3.6,
+            "g/cm³"
+          ],
+          "S": [
+            15,
+            "m²/g"
+          ]
+        },
+        "resultUnit": "nm",
+        "digits": 3,
+        "expect": [
+          110,
+          112.5
+        ],
+        "interpretation": "{result}, if the particles were dense spheres of one size. If SEM shows primary particles of about that size, the two agree and the powder is probably not porous; much larger particles in SEM mean internal porosity or rough surfaces. After a carbon coating, the carbon alone can raise the BET area substantially, and this equation would then report particles that look smaller than they are.",
+        "pitfall": "Use the true density, not the tap density. Tap density includes the voids between particles, is often less than half the true value, and would make the diameter look twice as large.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.bet_surface_area",
+        "formula.scherrer_crystallite_size"
+      ],
+      "relatedIds": [
+        "technique.bet",
+        "technique.sem",
+        "technique.particle_size"
+      ],
+      "tags": [
+        "BET",
+        "particle size"
+      ],
+      "provides": "d"
+    },
+    {
+      "id": "formula.beer_lambert_concentration",
+      "name": "Concentration from absorbance (Beer–Lambert law)",
+      "domain": "characterisation",
+      "derivedFrom": "UVVIS",
+      "plainText": "c = A / (ε × l)",
+      "latex": "c = \\dfrac{A}{\\varepsilon l}",
+      "expression": "A/(ε*l)",
+      "aliases": [
+        "Beer-Lambert",
+        "Beer's law",
+        "absorbance",
+        "molar absorptivity",
+        "UV-vis concentration"
+      ],
+      "variables": [
+        {
+          "symbol": "A",
+          "name": "Absorbance at the analysis wavelength",
+          "siUnit": "dimensionless",
+          "units": [
+            {
+              "u": "—",
+              "f": 1
+            }
+          ],
+          "default": 0.45,
+          "note": "Absorbance, log₁₀(I₀/I), baseline-corrected against the same solvent in a matched cuvette. Stay roughly between 0.1 and 1, where stray light and noise matter least."
+        },
+        {
+          "symbol": "ε",
+          "name": "Molar absorptivity, from your own calibration",
+          "siUnit": "m²/mol",
+          "units": [
+            {
+              "u": "L mol⁻¹ cm⁻¹",
+              "f": 0.1
+            }
+          ],
+          "default": 12000,
+          "note": "Determine it from a calibration line of standards measured on the same instrument, at the same wavelength, in the same solvent. A literature value for another solvent or electrolyte can be well off."
+        },
+        {
+          "symbol": "l",
+          "name": "Optical path length",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "cm",
+              "f": 0.01
+            },
+            {
+              "u": "mm",
+              "f": 0.001
+            }
+          ],
+          "default": 1
+        }
+      ],
+      "result": {
+        "name": "Concentration of the absorbing species",
+        "siUnit": "mol/m³",
+        "units": [
+          {
+            "u": "µM",
+            "f": 0.001
+          },
+          {
+            "u": "mM",
+            "f": 1
+          },
+          {
+            "u": "mol/L",
+            "f": 1000
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "solution (one absorbing species)",
+        "note": "Valid for dilute solutions of a single absorbing species, at a wavelength where nothing else absorbs, within the range of a calibration line. Not valid for scattering suspensions or for solids measured by diffuse reflectance."
+      },
+      "assumptions": [
+        "Absorbance is proportional to concentration over the range used, as shown by a calibration line.",
+        "Only the species of interest absorbs at this wavelength, or the others have been subtracted.",
+        "Monochromatic light, no scattering, no fluorescence reaching the detector."
+      ],
+      "limitations": [
+        "Deviations appear at high concentration, and whenever equilibria shift with dilution — as polysulfide speciation does in lithium–sulfur electrolytes.",
+        "A shift in the absorption maximum means the absorbing species has changed; the calibration then no longer applies.",
+        "Identifies nothing by itself: a band at a given wavelength can belong to several species."
+      ],
+      "example": {
+        "scenario": "An aliquot of electrolyte from a cycled cell is diluted 50-fold and gives A = 0.45 at the analysis wavelength in a 1 cm cuvette. A calibration line for the absorbing species, made on the same instrument from standards in the same solvent, gives ε = 1.2 × 10⁴ L mol⁻¹ cm⁻¹.",
+        "inputs": {
+          "A": [
+            0.45,
+            "—"
+          ],
+          "ε": [
+            12000,
+            "L mol⁻¹ cm⁻¹"
+          ],
+          "l": [
+            1,
+            "cm"
+          ]
+        },
+        "resultUnit": "µM",
+        "digits": 3,
+        "expect": [
+          37.3,
+          37.7
+        ],
+        "interpretation": "{result} in the cuvette. Multiply by the 50-fold dilution for the concentration in the cell's electrolyte, about 1.9 mM. Before trusting it, check that A = 0.45 lies inside the absorbance range your calibration standards covered — the line is only known where it was measured.",
+        "pitfall": "Forgetting the dilution factor is the commonest error; using an ε measured in a different solvent is the second.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.photon_energy"
+      ],
+      "relatedIds": [
+        "technique.uvvis"
+      ],
+      "tags": [
+        "UV-vis",
+        "concentration",
+        "absorbance"
+      ],
+      "provides": "c"
+    },
+    {
+      "id": "formula.photon_energy",
+      "name": "Photon energy from wavelength (absorption edge)",
+      "domain": "characterisation",
+      "derivedFrom": "UVVIS",
+      "plainText": "E = h × c / λ   (E in eV ≈ 1239.84 ÷ λ in nm)",
+      "latex": "E = \\dfrac{hc}{\\lambda}",
+      "expression": "hP*c0/λ",
+      "aliases": [
+        "band gap",
+        "absorption edge",
+        "photon energy",
+        "1240/λ",
+        "optical band gap"
+      ],
+      "variables": [
+        {
+          "symbol": "λ",
+          "name": "Wavelength",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "nm",
+              "f": 1e-09
+            },
+            {
+              "u": "µm",
+              "f": 1e-06
+            }
+          ],
+          "default": 387,
+          "note": "For a band-gap estimate, prefer the edge from a Tauc plot to the point where the spectrum 'starts' by eye."
+        }
+      ],
+      "result": {
+        "name": "Photon energy",
+        "siUnit": "J",
+        "units": [
+          {
+            "u": "eV",
+            "f": 1.602176634e-19
+          },
+          {
+            "u": "J",
+            "f": 1
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (optical property)",
+        "note": "The conversion is exact physics. Calling the result a band gap is an interpretation: an edge read by eye shifts with sub-gap tails, scattering and excitonic features. For a band gap use a Tauc plot with the exponent for the transition you assume (direct or indirect), and say which."
+      },
+      "assumptions": [
+        "The wavelength is the vacuum wavelength (an air wavelength differs by about 0.03%, negligible here).",
+        "The chosen wavelength corresponds to the transition of interest."
+      ],
+      "limitations": [
+        "An absorption onset is not a band gap: defect states, an Urbach tail, scattering in powders and thin-film interference all move it.",
+        "For powders, measure diffuse reflectance and transform it with the Kubelka–Munk function before building a Tauc plot; a transmission 'absorbance' of a suspension is largely scattering.",
+        "Whether the gap is direct or indirect changes the Tauc exponent and the extracted value, and the spectrum alone does not say which."
+      ],
+      "example": {
+        "scenario": "The diffuse-reflectance spectrum of an anatase TiO₂ powder shows its absorption edge — the steep rise — at about 387 nm.",
+        "inputs": {
+          "λ": [
+            387,
+            "nm"
+          ]
+        },
+        "resultUnit": "eV",
+        "digits": 3,
+        "expect": [
+          3.19,
+          3.22
+        ],
+        "interpretation": "{result}, close to the band gap commonly reported for anatase (about 3.2 eV). Treat it as an estimate, because where the rise 'begins' is a judgement. For a reported band gap, convert every wavelength to energy, build a Tauc plot with the exponent for the assumed transition (anatase is usually treated as indirect), and extrapolate its linear region.",
+        "pitfall": "E in eV = 1239.84 ÷ λ in nm. Using 1240 is fine to three figures; using it with λ in µm, or in Å, is not.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.beer_lambert_concentration"
+      ],
+      "relatedIds": [
+        "technique.uvvis"
+      ],
+      "tags": [
+        "UV-vis",
+        "band gap",
+        "optical"
+      ],
+      "provides": "E"
+    },
+    {
+      "id": "formula.xps_binding_energy",
+      "name": "Binding energy from kinetic energy (XPS)",
+      "domain": "characterisation",
+      "derivedFrom": "XPS",
+      "plainText": "E_B = hν − E_K − φ",
+      "latex": "E_B = h\\nu - E_K - \\phi",
+      "expression": "hν - E_K - φ",
+      "aliases": [
+        "XPS binding energy",
+        "photoelectron",
+        "kinetic energy",
+        "work function"
+      ],
+      "variables": [
+        {
+          "symbol": "hν",
+          "name": "X-ray photon energy",
+          "siUnit": "J",
+          "units": [
+            {
+              "u": "eV",
+              "f": 1.602176634e-19
+            }
+          ],
+          "default": 1486.6,
+          "note": "Al Kα: 1486.6 eV (monochromated sources are often quoted as 1486.7 eV). Mg Kα: 1253.6 eV."
+        },
+        {
+          "symbol": "E_K",
+          "name": "Measured kinetic energy of the photoelectron",
+          "siUnit": "J",
+          "units": [
+            {
+              "u": "eV",
+              "f": 1.602176634e-19
+            }
+          ],
+          "default": 1197.4
+        },
+        {
+          "symbol": "φ",
+          "name": "Spectrometer work function",
+          "siUnit": "J",
+          "units": [
+            {
+              "u": "eV",
+              "f": 1.602176634e-19
+            }
+          ],
+          "default": 4.4,
+          "note": "Fixed by calibrating the energy scale against reference metal lines (for example Au 4f₇/₂ at 83.96 eV). The instrument applies it; the value here is illustrative."
+        }
+      ],
+      "result": {
+        "name": "Binding energy",
+        "siUnit": "J",
+        "units": [
+          {
+            "u": "eV",
+            "f": 1.602176634e-19
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (top few nanometres of the surface)",
+        "note": "Valid for a conducting sample in electrical contact with the spectrometer, so that the two Fermi levels are aligned. On insulating or poorly connected samples, surface charging shifts every peak, and binding energies then rest on a charge-referencing convention."
+      },
+      "assumptions": [
+        "The sample's Fermi level is aligned with the spectrometer's (conducting, grounded sample).",
+        "The energy scale is calibrated against reference lines.",
+        "No surface charging, or charging corrected by a stated reference."
+      ],
+      "limitations": [
+        "Referencing to adventitious carbon C 1s at 284.8 eV is a convention with known problems: that carbon layer is not chemically uniform and its apparent binding energy varies with the substrate. State the reference used.",
+        "XPS samples only the top few nanometres; an electrode's surface (CEI or SEI, contamination) can differ entirely from its bulk.",
+        "Air exposure between cell disassembly and measurement changes lithium and sodium surface compounds — use an inert transfer and say so."
+      ],
+      "example": {
+        "scenario": "With an Al Kα source (1486.6 eV), a C 1s photoelectron from adventitious carbon on a grounded, conducting sample is detected at a kinetic energy of 1197.4 eV. The spectrometer work function from calibration is 4.4 eV.",
+        "inputs": {
+          "hν": [
+            1486.6,
+            "eV"
+          ],
+          "E_K": [
+            1197.4,
+            "eV"
+          ],
+          "φ": [
+            4.4,
+            "eV"
+          ]
+        },
+        "resultUnit": "eV",
+        "digits": 4,
+        "expect": [
+          284.7,
+          284.9
+        ],
+        "interpretation": "{result} — the value commonly used to reference adventitious carbon C 1s. The instrument converts kinetic to binding energy for you; what you must decide, and report, is how the scale was referenced. Shifting every spectrum so that C 1s sits at 284.8 eV is a convention, and on insulating samples it can misplace other peaks by a few tenths of an electronvolt or more — enough to change a chemical-state assignment.",
+        "pitfall": "Comparing binding energies with a database is meaningful only if both were referenced the same way.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [],
+      "relatedIds": [
+        "technique.xps"
+      ],
+      "tags": [
+        "XPS",
+        "binding energy",
+        "surface"
+      ],
+      "provides": "E_B"
+    },
+    {
+      "id": "formula.raman_shift",
+      "name": "Raman shift from laser and scattered wavelengths",
+      "domain": "characterisation",
+      "derivedFrom": "RAMAN",
+      "plainText": "Δν̃ = 1/λ₀ − 1/λ_s",
+      "latex": "\\Delta\\tilde{\\nu} = \\dfrac{1}{\\lambda_0} - \\dfrac{1}{\\lambda_s}",
+      "expression": "1/λ₀ - 1/λ_s",
+      "aliases": [
+        "Raman shift",
+        "wavenumber",
+        "Stokes shift",
+        "cm-1"
+      ],
+      "variables": [
+        {
+          "symbol": "λ₀",
+          "name": "Excitation (laser) wavelength",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "nm",
+              "f": 1e-09
+            }
+          ],
+          "default": 532,
+          "note": "Use the actual laser line, for example 532.0, 632.8 or 785 nm."
+        },
+        {
+          "symbol": "λ_s",
+          "name": "Scattered (Stokes) wavelength",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "nm",
+              "f": 1e-09
+            }
+          ],
+          "default": 580.8
+        }
+      ],
+      "result": {
+        "name": "Raman shift",
+        "siUnit": "m⁻¹",
+        "units": [
+          {
+            "u": "cm⁻¹",
+            "f": 100
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (vibrational property)",
+        "note": "Stokes scattering gives a positive shift. Spectrometers report the shift directly after calibrating the wavelength axis (for example on silicon at 520.7 cm⁻¹); this conversion is what they do internally, and how you check a calibration or compare lasers."
+      },
+      "assumptions": [
+        "Both wavelengths are on the same scale (both vacuum or both air).",
+        "The band position is a fitted peak centre, not the highest data point."
+      ],
+      "limitations": [
+        "A shift identifies a vibration, not a compound: several materials have bands at similar shifts, so assignment needs the whole spectrum and references.",
+        "Laser heating can shift and broaden bands, and transform some materials — repeat at lower power to check.",
+        "In carbons the D band moves with the laser wavelength, so D-band positions are comparable only at the same excitation."
+      ],
+      "example": {
+        "scenario": "With a 532.0 nm laser, a band of a graphitic carbon is detected at 580.8 nm.",
+        "inputs": {
+          "λ₀": [
+            532.0,
+            "nm"
+          ],
+          "λ_s": [
+            580.8,
+            "nm"
+          ]
+        },
+        "resultUnit": "cm⁻¹",
+        "digits": 4,
+        "expect": [
+          1577,
+          1582
+        ],
+        "interpretation": "{result} — the region of the G band of sp² carbon, near 1580 cm⁻¹. Here a shift of 1 cm⁻¹ is only about 0.03 nm of wavelength, which is why the spectrometer's calibration, checked on silicon at 520.7 cm⁻¹, matters more than the arithmetic.",
+        "pitfall": "Swapping the two wavelengths gives the same number with a minus sign — an anti-Stokes shift. Stokes bands lie on the long-wavelength side of the laser.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.raman_crystallite_la"
+      ],
+      "relatedIds": [
+        "technique.raman"
+      ],
+      "tags": [
+        "Raman",
+        "wavenumber",
+        "vibrational"
+      ],
+      "provides": "Δν̃"
+    },
+    {
+      "id": "formula.raman_crystallite_la",
+      "name": "In-plane crystallite size of nanographite from Raman I_D/I_G",
+      "domain": "characterisation",
+      "derivedFrom": "RAMAN",
+      "plainText": "L_a = 2.4 × 10⁻¹⁰ × λ_l⁴ / (I_D/I_G)   (L_a and λ_l in nm)",
+      "latex": "L_a = (2.4\\times10^{-10})\\,\\lambda_l^4 \\left(\\dfrac{I_D}{I_G}\\right)^{-1}",
+      "expression": "2.4e-10*(λ_l*1e9)^4/ID_IG*1e-9",
+      "aliases": [
+        "Tuinstra-Koenig",
+        "Cançado equation",
+        "ID/IG",
+        "La crystallite size",
+        "graphite crystallite size"
+      ],
+      "variables": [
+        {
+          "symbol": "λ_l",
+          "name": "Excitation laser wavelength",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "nm",
+              "f": 1e-09
+            }
+          ],
+          "default": 532
+        },
+        {
+          "symbol": "ID_IG",
+          "display": "I_D/I_G",
+          "name": "Ratio of the INTEGRATED intensities (band areas) of the D and G bands",
+          "siUnit": "dimensionless",
+          "units": [
+            {
+              "u": "—",
+              "f": 1
+            }
+          ],
+          "default": 1,
+          "note": "Areas from a band fit, not peak heights — the relation was calibrated with integrated intensities, and heights give a different ratio."
+        }
+      ],
+      "result": {
+        "name": "In-plane crystallite size L_a",
+        "siUnit": "m",
+        "units": [
+          {
+            "u": "nm",
+            "f": 1e-09
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (graphitic carbon structure)",
+        "note": "ONLY for nanocrystalline graphite, with L_a from about 20 nm upward — the range over which Cançado et al. (2006) calibrated it. It must not be used for hard carbons, activated carbons, carbon blacks or other disordered carbons with L_a of a few nanometres or less: there I_D/I_G falls as the crystallites shrink (the Ferrari–Robertson regime), so the equation runs backwards and returns a meaningless size."
+      },
+      "assumptions": [
+        "The carbon is nanocrystalline graphite, where I_D/I_G is inversely proportional to L_a.",
+        "I_D and I_G are integrated band areas from a consistent fit.",
+        "The D band comes from crystallite boundaries, not from point defects inside large crystallites."
+      ],
+      "limitations": [
+        "In disordered carbons (L_a below about 2 nm) I_D/I_G instead grows with L_a, so one ratio can correspond to two very different sizes. Band widths tell you which side you are on: narrow bands for nanographite, broad ones for disordered carbon.",
+        "The ratio depends on the excitation wavelength, as λ⁴ — ratios measured with different lasers are not comparable without this correction.",
+        "Point defects in graphene and graphite also produce a D band, and for them this size would be misleading."
+      ],
+      "example": {
+        "scenario": "A graphitised carbon (heat-treated at high temperature; sharp G band near 1580 cm⁻¹, narrow D band) measured with a 532 nm laser gives an integrated-intensity ratio I_D/I_G = 0.40.",
+        "inputs": {
+          "λ_l": [
+            532,
+            "nm"
+          ],
+          "ID_IG": [
+            0.4,
+            "—"
+          ]
+        },
+        "resultUnit": "nm",
+        "digits": 3,
+        "expect": [
+          47.5,
+          48.5
+        ],
+        "interpretation": "{result} — inside the nanographite range the relation was calibrated for, and consistent with the narrow bands. The same arithmetic on a hard carbon with I_D/I_G ≈ 1 would return about 19 nm, when its graphitic domains are typically only a few nanometres across. This relation is applied outside its range more often than inside it.",
+        "pitfall": "Peak-height and band-area ratios differ. Use areas, as the calibration did, and state the laser wavelength with every ratio.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.raman_shift",
+        "formula.bragg_d_spacing"
+      ],
+      "relatedIds": [
+        "technique.raman",
+        "technique.xrd"
+      ],
+      "tags": [
+        "Raman",
+        "carbon",
+        "crystallite size"
+      ],
+      "provides": "L_a"
+    },
+    {
+      "id": "formula.saed_d_spacing",
+      "name": "d-spacing from an electron diffraction pattern (camera constant)",
+      "domain": "characterisation",
+      "derivedFrom": "TEM",
+      "plainText": "d = λL / R",
+      "latex": "d = \\dfrac{\\lambda L}{R}",
+      "expression": "λL/R_ring",
+      "aliases": [
+        "SAED",
+        "selected area electron diffraction",
+        "camera constant",
+        "electron diffraction d-spacing"
+      ],
+      "variables": [
+        {
+          "symbol": "λL",
+          "name": "Camera constant (electron wavelength × camera length)",
+          "siUnit": "m²",
+          "units": [
+            {
+              "u": "Å·mm",
+              "f": 1e-13
+            },
+            {
+              "u": "nm·mm",
+              "f": 1e-12
+            }
+          ],
+          "default": 25.1,
+          "note": "Calibrate it on a standard such as polycrystalline gold at the same accelerating voltage, camera length and lens settings; the nominal value shown by the microscope can be off by a few percent."
+        },
+        {
+          "symbol": "R_ring",
+          "display": "R",
+          "name": "Distance from the central spot to the ring or spot",
+          "siUnit": "m",
+          "units": [
+            {
+              "u": "mm",
+              "f": 0.001
+            }
+          ],
+          "default": 7.13,
+          "note": "Measure a ring's diameter and halve it — more precise than a radius from an uncertain centre. If your software reports positions in reciprocal space (1/nm), d = 1/g directly and you do not need this equation."
+        }
+      ],
+      "result": {
+        "name": "Interplanar spacing d",
+        "siUnit": "m",
+        "units": [
+          {
+            "u": "Å",
+            "f": 1e-10
+          },
+          {
+            "u": "nm",
+            "f": 1e-09
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (local crystal structure)",
+        "note": "For selected-area or nano-beam diffraction from crystalline regions, with the camera constant calibrated under the same conditions. The pattern describes only the selected area — often a fraction of a micrometre across — not the bulk sample."
+      },
+      "assumptions": [
+        "Small diffraction angles, true for electrons at TEM voltages, where the wavelength is a few picometres.",
+        "The camera constant was calibrated with the same lens settings.",
+        "Rings or spots have been assigned to phases consistently."
+      ],
+      "limitations": [
+        "Precision is typically 1–2% in d: enough to tell many phases apart, not enough to measure small lattice changes, which XRD does far better.",
+        "Multiple (dynamical) scattering can make forbidden reflections appear; their presence alone does not prove lower symmetry or a second phase.",
+        "The electron beam can transform sensitive materials — many lithium and sodium compounds among them — during the measurement."
+      ],
+      "example": {
+        "scenario": "A ring in the selected-area diffraction pattern of a TiO₂ nanopowder has a diameter of 14.26 mm on the calibrated pattern, so R = 7.13 mm. The camera constant, calibrated on a gold standard at 200 kV, is 25.1 Å·mm.",
+        "inputs": {
+          "λL": [
+            25.1,
+            "Å·mm"
+          ],
+          "R_ring": [
+            7.13,
+            "mm"
+          ]
+        },
+        "resultUnit": "Å",
+        "digits": 3,
+        "expect": [
+          3.5,
+          3.54
+        ],
+        "interpretation": "{result} — matching the (101) spacing of anatase (3.52 Å), the reflection the Scherrer example measured by XRD at 2θ = 25.3°. The agreement says the region you selected is anatase; it does not say the whole powder is. XRD of the bulk does that.",
+        "pitfall": "Using the radius on one side of an off-centre pattern instead of half the ring diameter, or a camera constant calibrated at a different camera length, are the usual errors.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.bragg_d_spacing"
+      ],
+      "relatedIds": [
+        "technique.tem",
+        "technique.xrd"
+      ],
+      "tags": [
+        "TEM",
+        "SAED",
+        "d-spacing"
+      ],
+      "provides": "d"
+    },
+    {
+      "id": "formula.eds_wt_to_at",
+      "name": "Atomic percent from weight percent (two elements)",
+      "domain": "characterisation",
+      "derivedFrom": "EDS",
+      "plainText": "at%_A = (w_A/M_A) / (w_A/M_A + w_B/M_B) × 100",
+      "latex": "\\mathrm{at\\%}_A = \\dfrac{w_A/M_A}{w_A/M_A + w_B/M_B}\\times 100",
+      "expression": "(w_A/M_A)/(w_A/M_A + w_B/M_B)*100",
+      "aliases": [
+        "weight percent to atomic percent",
+        "wt% to at%",
+        "EDS quantification",
+        "stoichiometry"
+      ],
+      "variables": [
+        {
+          "symbol": "w_A",
+          "name": "Weight percent of element A",
+          "siUnit": "wt%",
+          "units": [
+            {
+              "u": "wt%",
+              "f": 1
+            }
+          ],
+          "default": 72.4,
+          "note": "Normalised so the elements you include sum to 100 wt%. Leaving out an element that is present — carbon from tape or coating, say — changes every other percentage."
+        },
+        {
+          "symbol": "M_A",
+          "name": "Atomic mass of A",
+          "siUnit": "kg/mol",
+          "units": [
+            {
+              "u": "g/mol",
+              "f": 0.001
+            }
+          ],
+          "default": 55.845
+        },
+        {
+          "symbol": "w_B",
+          "name": "Weight percent of element B",
+          "siUnit": "wt%",
+          "units": [
+            {
+              "u": "wt%",
+              "f": 1
+            }
+          ],
+          "default": 27.6
+        },
+        {
+          "symbol": "M_B",
+          "name": "Atomic mass of B",
+          "siUnit": "kg/mol",
+          "units": [
+            {
+              "u": "g/mol",
+              "f": 0.001
+            }
+          ],
+          "default": 15.999
+        }
+      ],
+      "result": {
+        "name": "Atomic percent of A",
+        "siUnit": "%",
+        "units": [
+          {
+            "u": "at%",
+            "f": 1
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (local composition)",
+        "note": "The conversion is exact for two elements. Whether the weight percentages deserve it is another matter: standardless EDS quantification is semi-quantitative, light elements (O, N, C) carry large uncertainties, and lithium is not detected by conventional EDS at all."
+      },
+      "assumptions": [
+        "Only the two elements entered are present (or the rest are negligible), with weight percentages normalised to each other.",
+        "The weight percentages are accurate — matrix corrections applied, preferably against standards."
+      ],
+      "limitations": [
+        "The uncertainty of standardless oxygen quantification is typically several atomic percent — larger than the difference between many candidate stoichiometries.",
+        "In SEM, EDS samples a micrometre-scale volume; on rough or porous electrodes, absorption and geometry distort the numbers further.",
+        "Hydrogen, helium and lithium are invisible to EDS, so a 'composition' that omits them is not the composition."
+      ],
+      "example": {
+        "scenario": "EDS on an iron-oxide powder, quantified for Fe and O only, reports 72.4 wt% Fe and 27.6 wt% O (atomic masses 55.845 and 15.999 g/mol).",
+        "inputs": {
+          "w_A": [
+            72.4,
+            "wt%"
+          ],
+          "M_A": [
+            55.845,
+            "g/mol"
+          ],
+          "w_B": [
+            27.6,
+            "wt%"
+          ],
+          "M_B": [
+            15.999,
+            "g/mol"
+          ]
+        },
+        "resultUnit": "at%",
+        "digits": 3,
+        "expect": [
+          42.8,
+          43.0
+        ],
+        "interpretation": "{result} Fe, so Fe:O ≈ 0.75 — the ratio of Fe₃O₄ (42.9 at% Fe). But Fe₂O₃ would be 40.0 at% Fe, less than 3 at% away, which is within the typical uncertainty of standardless oxygen quantification. EDS cannot decide between these two oxides; XRD, Raman or Mössbauer spectroscopy can.",
+        "pitfall": "Normalise first if the reported weight percentages include elements you are leaving out, and use atomic masses, not atomic numbers.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [],
+      "relatedIds": [
+        "technique.eds",
+        "technique.sem"
+      ],
+      "tags": [
+        "EDS",
+        "composition",
+        "stoichiometry"
+      ],
+      "provides": "at%"
+    },
+    {
+      "id": "formula.nmr_chemical_shift",
+      "name": "Chemical shift from frequency offset (NMR)",
+      "domain": "characterisation",
+      "derivedFrom": "NMR",
+      "plainText": "δ = Δν / ν₀ × 10⁶  (ppm)",
+      "latex": "\\delta = \\dfrac{\\Delta\\nu}{\\nu_0}\\times10^{6}",
+      "expression": "Δν/ν₀",
+      "aliases": [
+        "chemical shift",
+        "ppm",
+        "NMR shift",
+        "Knight shift"
+      ],
+      "variables": [
+        {
+          "symbol": "Δν",
+          "name": "Frequency offset of the signal from the reference",
+          "siUnit": "Hz",
+          "units": [
+            {
+              "u": "kHz",
+              "f": 1000
+            },
+            {
+              "u": "Hz",
+              "f": 1
+            }
+          ],
+          "default": 41,
+          "note": "Measured from the reference compound's signal, set to 0 ppm."
+        },
+        {
+          "symbol": "ν₀",
+          "name": "Spectrometer frequency for the nucleus observed",
+          "siUnit": "Hz",
+          "units": [
+            {
+              "u": "MHz",
+              "f": 1000000.0
+            }
+          ],
+          "default": 155.45,
+          "note": "The Larmor frequency of the nucleus you observe, not the ¹H frequency the magnet is named for: on a '400 MHz' magnet, ⁷Li resonates near 155.5 MHz and ²³Na near 105.8 MHz."
+        }
+      ],
+      "result": {
+        "name": "Chemical shift δ",
+        "siUnit": "dimensionless",
+        "units": [
+          {
+            "u": "ppm",
+            "f": 1e-06
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (local environment of a nucleus)",
+        "note": "Shifts in ppm do not depend on the magnet's field strength, which is why they are used instead of hertz. They mean something only relative to a stated reference compound, such as aqueous LiCl for ⁷Li or aqueous NaCl for ²³Na."
+      },
+      "assumptions": [
+        "The reference was measured, or set, under the same conditions, at 0 ppm.",
+        "Δν is small compared with ν₀ — always true for chemical shifts."
+      ],
+      "limitations": [
+        "In metals and paramagnetic materials (many cathodes), large shifts arise from conduction or unpaired electrons — Knight and paramagnetic shifts — not from the chemical shielding that tables of diamagnetic compounds assume.",
+        "For metals and other anisotropic samples, the observed shift depends on sample shape and orientation in the field, so differences of a few ppm between measurements are not chemical information.",
+        "Quadrupolar nuclei such as ⁷Li and ²³Na can show shifts that depend on field strength; compare spectra recorded at the same field."
+      ],
+      "example": {
+        "scenario": "In a ⁷Li spectrum recorded on a 400 MHz (9.4 T) magnet, where ⁷Li resonates at 155.45 MHz, a signal from a cycled lithium-metal electrode appears 41.0 kHz from the LiCl(aq) reference.",
+        "inputs": {
+          "Δν": [
+            41.0,
+            "kHz"
+          ],
+          "ν₀": [
+            155.45,
+            "MHz"
+          ]
+        },
+        "resultUnit": "ppm",
+        "digits": 3,
+        "expect": [
+          262,
+          266
+        ],
+        "interpretation": "{result} — far from diamagnetic lithium salts and SEI compounds, which sit within a few ppm of 0, and in the region commonly reported for the Knight shift of lithium metal, about 250–270 ppm. Its exact position depends on the metal's shape and orientation in the field, so a difference of a few ppm between two cells is not by itself evidence of a different kind of lithium.",
+        "pitfall": "Dividing by the ¹H frequency (400 MHz) instead of the ⁷Li frequency gives 102 ppm — wrong by the ratio of the two frequencies.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [],
+      "relatedIds": [
+        "technique.nmr"
+      ],
+      "tags": [
+        "NMR",
+        "chemical shift",
+        "lithium metal"
+      ],
+      "provides": "δ"
+    },
+    {
+      "id": "formula.dsc_enthalpy",
+      "name": "Specific enthalpy of a transition from a DSC peak",
+      "domain": "characterisation",
+      "derivedFrom": "DSC",
+      "plainText": "Δh = Q / m",
+      "latex": "\\Delta h = \\dfrac{Q}{m}",
+      "expression": "Q/m",
+      "aliases": [
+        "DSC enthalpy",
+        "heat of fusion",
+        "peak area",
+        "enthalpy of transition",
+        "indium calibration"
+      ],
+      "variables": [
+        {
+          "symbol": "Q",
+          "name": "Heat of the transition — the integrated peak area above the baseline",
+          "siUnit": "J",
+          "units": [
+            {
+              "u": "mJ",
+              "f": 0.001
+            },
+            {
+              "u": "J",
+              "f": 1
+            }
+          ],
+          "default": 175.8
+        },
+        {
+          "symbol": "m",
+          "name": "Sample mass",
+          "siUnit": "kg",
+          "units": [
+            {
+              "u": "mg",
+              "f": 1e-06
+            },
+            {
+              "u": "g",
+              "f": 0.001
+            }
+          ],
+          "default": 6.15,
+          "note": "Weigh before the run and again after it: a mass loss means something evaporated or decomposed, and the peak then includes that."
+        }
+      ],
+      "result": {
+        "name": "Specific enthalpy of the transition",
+        "siUnit": "J/kg",
+        "units": [
+          {
+            "u": "J/g",
+            "f": 1000
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (per gram of the sample in the pan)",
+        "note": "Valid when the heat-flow signal has been calibrated with a reference material such as indium and the baseline under the peak is well defined. The result is per gram of the whole sample: for a composite, divide by the mass fraction of the component that undergoes the transition."
+      },
+      "assumptions": [
+        "The heat-flow calibration holds at the temperature of the peak.",
+        "The baseline drawn under the peak represents the heat capacity without the transition.",
+        "The peak contains one process — overlapping events have not been integrated together."
+      ],
+      "limitations": [
+        "An exotherm from an electrode with electrolyte is a sum of reactions (SEI breakdown, electrolyte decomposition, oxygen release from a cathode); its area does not attribute heat to any one of them.",
+        "Decomposition peaks depend on heating rate; their enthalpies are not intrinsic constants the way melting enthalpies are.",
+        "Sealed and open pans change what happens (evaporation, pressure). Report the pan type."
+      ],
+      "example": {
+        "scenario": "A calibration check: 6.15 mg of an indium reference material is melted at 10 K/min, and the integrated melting peak is 175.8 mJ.",
+        "inputs": {
+          "Q": [
+            175.8,
+            "mJ"
+          ],
+          "m": [
+            6.15,
+            "mg"
+          ]
+        },
+        "resultUnit": "J/g",
+        "digits": 4,
+        "expect": [
+          28.55,
+          28.62
+        ],
+        "interpretation": "{result}. The certificate of the reference material gives its enthalpy of fusion — 28.58 J/g for NIST SRM 2232a — so this instrument's heat-flow calibration agrees to better than 0.1%. Run this check whenever enthalpies will be compared quantitatively: a calibration that has drifted by 5% shifts every enthalpy you report by 5%.",
+        "pitfall": "Weigh on a balance with the resolution you need: at 6 mg, a 0.05 mg error is already almost 1%.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.tga_carbon_content"
+      ],
+      "relatedIds": [
+        "technique.dsc",
+        "technique.tga"
+      ],
+      "tags": [
+        "DSC",
+        "enthalpy",
+        "calibration"
+      ],
+      "provides": "Δh"
+    },
+    {
+      "id": "formula.tga_carbon_content",
+      "name": "Carbon content from a TGA burn-off in air, corrected for oxidation",
+      "domain": "characterisation",
+      "derivedFrom": "TGA",
+      "plainText": "w_C = [1 − (m_f / m₀) / (1 + g/100)] × 100",
+      "latex": "w_C = \\left[1 - \\dfrac{m_f/m_0}{1 + g/100}\\right]\\times100",
+      "expression": "(1 - (m_f/m₀)/(1 + g/100))*100",
+      "aliases": [
+        "TGA carbon content",
+        "carbon coating content",
+        "burn-off",
+        "LiFePO4 carbon content"
+      ],
+      "variables": [
+        {
+          "symbol": "m₀",
+          "name": "Mass at the start of the burn-off, after drying",
+          "siUnit": "kg",
+          "units": [
+            {
+              "u": "same unit for both",
+              "f": 1.0
+            }
+          ],
+          "default": 100,
+          "note": "Take it after a drying step, so adsorbed water and solvent are not counted as carbon. Enter both masses in the same unit — mg, or % of the dried mass."
+        },
+        {
+          "symbol": "m_f",
+          "name": "Final mass after complete burn-off",
+          "siUnit": "kg",
+          "units": [
+            {
+              "u": "same unit for both",
+              "f": 1.0
+            }
+          ],
+          "default": 102.0,
+          "note": "Enter both masses in the SAME unit — the ratio cancels it, and mixing units is an error the arithmetic cannot detect."
+        },
+        {
+          "symbol": "g",
+          "name": "Mass gain of the non-carbon part on oxidation",
+          "siUnit": "%",
+          "units": [
+            {
+              "u": "%",
+              "f": 1
+            }
+          ],
+          "default": 5.07,
+          "note": "For LiFePO₄ oxidising in air to Li₃Fe₂(PO₄)₃ + Fe₂O₃ the theoretical gain is 5.07%. Use 0 for a material that neither gains nor loses mass — and check by running the carbon-free material."
+        }
+      ],
+      "result": {
+        "name": "Carbon content",
+        "siUnit": "%",
+        "units": [
+          {
+            "u": "wt%",
+            "f": 1
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "not applicable — a characterisation measurement",
+        "deviceConfig": "not applicable",
+        "performanceLevel": "material (composite powder)",
+        "note": "Valid when the carbon burns off completely and the only other mass change is a known oxidation of the non-carbon part, entered as g. Moisture and residual solvent must be excluded by taking m₀ after drying."
+      },
+      "assumptions": [
+        "All the carbon is oxidised to CO₂ by the end of the run, and nothing else volatilises.",
+        "The non-carbon part converts completely to a known product — for LiFePO₄: 12 LiFePO₄ + 3 O₂ → 4 Li₃Fe₂(PO₄)₃ + 2 Fe₂O₃, a gain of 5.07%.",
+        "m₀ is taken after adsorbed water has been driven off."
+      ],
+      "limitations": [
+        "If the active material oxidises incompletely, or to a different product, g is wrong and so is the carbon content. Running the carbon-free material on the same programme measures g directly.",
+        "Carbon burn-off and oxidation of the active material overlap in temperature; neither onsets nor step heights separate them, so read only the final plateau.",
+        "Binder in a whole electrode also burns off or leaves residue, so this applies to powders, not to coated electrodes."
+      ],
+      "example": {
+        "scenario": "A carbon-coated LiFePO₄ powder is dried at 150 °C and then heated in air to 700 °C. Normalised to the dried mass (100%), it ends at 102.0% — a net mass GAIN.",
+        "inputs": {
+          "m₀": [
+            100,
+            "same unit for both",
+            "%"
+          ],
+          "m_f": [
+            102.0,
+            "same unit for both",
+            "%"
+          ],
+          "g": [
+            5.07,
+            "%"
+          ]
+        },
+        "resultUnit": "wt%",
+        "digits": 3,
+        "expect": [
+          2.85,
+          3.0
+        ],
+        "interpretation": "{result} carbon. Read naively, a final mass of 102% suggests no carbon at all; the 5.07% oxidation gain of the LiFePO₄ is hiding about 3 wt% of carbon. That is why TGA of carbon-coated LiFePO₄ in air must be corrected, or run alongside a carbon-free reference.",
+        "pitfall": "Setting g = 0 here gives −2.0 wt% carbon, an obviously impossible number — but a smaller hidden gain produces a plausible-looking wrong one.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.dsc_enthalpy"
+      ],
+      "relatedIds": [
+        "technique.tga",
+        "technique.dsc"
+      ],
+      "tags": [
+        "TGA",
+        "carbon content",
+        "LiFePO4"
+      ],
+      "provides": "w_C"
+    },
+    {
+      "id": "formula.faradaic_efficiency_gas",
+      "name": "Faradaic efficiency of a gaseous product (from gas chromatography)",
+      "domain": "characterisation",
+      "derivedFrom": "GC",
+      "plainText": "FE = z × F × n_gas / Q × 100",
+      "latex": "\\mathrm{FE} = \\dfrac{zFn}{Q}\\times100",
+      "expression": "z*F*n_gas/Q*100",
+      "aliases": [
+        "Faradaic efficiency",
+        "faradaic yield",
+        "current efficiency",
+        "GC quantification",
+        "selectivity"
+      ],
+      "variables": [
+        {
+          "symbol": "z",
+          "name": "Electrons per molecule of product",
+          "siUnit": "dimensionless",
+          "units": [
+            {
+              "u": "electrons",
+              "f": 1
+            }
+          ],
+          "default": 2,
+          "note": "2 for H₂ (2H⁺ + 2e⁻ → H₂) and for CO from CO₂; 4 for O₂ from water."
+        },
+        {
+          "symbol": "n_gas",
+          "name": "Amount of product detected",
+          "siUnit": "mol",
+          "units": [
+            {
+              "u": "µmol",
+              "f": 1e-06
+            },
+            {
+              "u": "mmol",
+              "f": 0.001
+            },
+            {
+              "u": "mol",
+              "f": 1
+            }
+          ],
+          "default": 49.2,
+          "note": "From the GC calibration (peak area → amount) and the flow rate or headspace volume. The calibration with certified gas mixtures is where most of the uncertainty sits."
+        },
+        {
+          "symbol": "Q",
+          "name": "Charge passed in the same period",
+          "siUnit": "C",
+          "units": [
+            {
+              "u": "C",
+              "f": 1
+            },
+            {
+              "u": "mAh",
+              "f": 3.6
+            }
+          ],
+          "default": 10,
+          "note": "The integrated recorded current over exactly the period in which the gas was produced and collected."
+        }
+      ],
+      "result": {
+        "name": "Faradaic efficiency",
+        "siUnit": "%",
+        "units": [
+          {
+            "u": "%",
+            "f": 1
+          }
+        ]
+      },
+      "validContext": {
+        "cellType": "three-electrode or two-electrode electrolysis cell",
+        "deviceConfig": "gas collected from the compartment of the electrode of interest",
+        "performanceLevel": "electrode (selectivity for one product)",
+        "note": "Gives the fraction of the charge that went into one product. Above 100% is impossible for a single product of the stated reaction — it signals a calibration, integration or leak-in problem, or a source of the gas that is not electrochemical."
+      },
+      "assumptions": [
+        "All the product formed in the period is collected, or the sampled fraction is known, and none is lost by leaks, dissolution or crossover.",
+        "The product forms only by the electrochemical reaction with z electrons.",
+        "The charge and the amount of gas refer to the same time window."
+      ],
+      "limitations": [
+        "The Faradaic efficiencies of all products should add up to about 100%; a shortfall points to an unmeasured product (often a liquid) or lost gas, not to 'side reactions' in general.",
+        "In flow cells the result depends on reaching steady state before sampling — report when the gas was sampled relative to the start of the current.",
+        "For gas evolution in batteries (studied by GC-MS or DEMS), the gas comes from side reactions whose pathways — and so z — are often uncertain."
+      ],
+      "example": {
+        "scenario": "During a constant-current hydrogen-evolution test, 10.0 C is passed while the GC, calibrated with a certified H₂ mixture, measures 49.2 µmol of H₂ in the cell's outlet gas over the same period.",
+        "inputs": {
+          "z": [
+            2,
+            "electrons"
+          ],
+          "n_gas": [
+            49.2,
+            "µmol"
+          ],
+          "Q": [
+            10.0,
+            "C"
+          ]
+        },
+        "resultUnit": "%",
+        "digits": 3,
+        "expect": [
+          94.8,
+          95.1
+        ],
+        "interpretation": "{result} for H₂. The missing 5% went somewhere: to another reduction, to hydrogen that dissolved or leaked, or into an error in the GC calibration or the flow rate. Check the cell's gas-tightness before invoking a competing reaction.",
+        "pitfall": "Use the integrated recorded current over exactly the sampling window for Q, not the set current multiplied by a nominal time.",
+        "provenance": "illustrative"
+      },
+      "measuredBy": [],
+      "relatedFormulaIds": [
+        "formula.coulombic_efficiency"
+      ],
+      "relatedIds": [
+        "technique.gcms"
+      ],
+      "tags": [
+        "GC",
+        "Faradaic efficiency",
+        "electrocatalysis",
+        "gas evolution"
+      ],
+      "provides": "FE"
     }
   ],
   "_workbench": {

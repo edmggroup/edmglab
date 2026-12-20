@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Battery tester troubleshooting — Instrumentation spec §11. EVERY entry must offer MULTIPLE possible causes: the health check rejects a single-cause entry, because one symptom must never be presented as proving one cause. Diagnostics are ordered cheapest-and-most-likely first. DRAFT — review before treating as teaching material.",
+  "_README": "Battery tester troubleshooting — Instrumentation spec §11. EVERY entry must offer MULTIPLE possible causes: the health check rejects a single-cause entry, because one symptom must never be presented as proving one cause. Diagnostics are ordered cheapest-and-most-likely first.",
   "items": [
     {
       "id": "troubleshooting.high_ir_drop",
@@ -37,6 +37,112 @@
       ],
       "safetyNotes": [
         "A rising IR drop combined with heating can indicate a developing internal fault. Stop the test and let the cell cool before handling it."
+      ],
+      "figures": [
+        {
+          "id": "symptom",
+          "kind": "plot",
+          "title": "A small and a large IR drop",
+          "caption": "The vertical step at the reversal is the IR drop: the current changes from +I to −I, so the step is 2I × R. It grows with resistance anywhere in the path — leads and contacts measured by two-wire sensing included — and it shortens the discharge, so it also lowers the capacitance or capacity you calculate.",
+          "alt": "Cell voltage against time for one charge and discharge. The normal cell charges to 0.8 V and drops slightly at the reversal; the faulty cell jumps at the start, drops by about 0.16 V at the reversal and discharges sooner.",
+          "x": {
+            "label": "Time",
+            "unit": "s",
+            "min": 0,
+            "max": 100,
+            "ticks": [
+              0,
+              20,
+              40,
+              60,
+              80,
+              100
+            ]
+          },
+          "y": {
+            "label": "Cell voltage",
+            "unit": "V",
+            "min": -0.03,
+            "max": 0.88,
+            "ticks": [
+              0,
+              0.2,
+              0.4,
+              0.6,
+              0.8
+            ]
+          },
+          "series": [
+            {
+              "label": "Normal",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.01,
+                  0.01
+                ],
+                [
+                  49.5,
+                  0.8
+                ],
+                [
+                  49.51,
+                  0.78
+                ],
+                [
+                  98,
+                  0
+                ]
+              ],
+              "tone": "accent"
+            },
+            {
+              "label": "Large IR drop",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0.01,
+                  0.08
+                ],
+                [
+                  46,
+                  0.8
+                ],
+                [
+                  46.01,
+                  0.64
+                ],
+                [
+                  84,
+                  0
+                ]
+              ],
+              "tone": "warn"
+            }
+          ],
+          "annotations": [
+            {
+              "x": 46,
+              "y": 0.72,
+              "text": "IR drop = 2I × R",
+              "dx": 40,
+              "dy": 2,
+              "tone": "warn",
+              "anchor": "start"
+            }
+          ],
+          "assumptions": [
+            "Ideal capacitive charge and discharge with a series resistance; the faulty trace has eight times the resistance. Numbers illustrative."
+          ]
+        }
       ],
       "relatedIds": [
         "glossary.ir_drop",
@@ -90,6 +196,116 @@
       ],
       "safetyNotes": [
         "Do not widen the voltage window beyond the electrolyte's stability range to chase capacity. Decomposition recorded as capacity is both a wrong result and a safety hazard."
+      ],
+      "figures": [
+        {
+          "id": "symptom",
+          "kind": "plot",
+          "title": "The expected curve and a short one",
+          "caption": "A normal-looking curve that simply ends early is consistent with a wrong active mass entered on the instrument — which scales everything and looks perfectly healthy — as well as with inaccessible material. A lower, more sloped plateau points more towards rate and resistance. Re-weigh, confirm the current actually applied, and repeat at a slower rate before deciding.",
+          "alt": "Voltage against specific capacity for a LiFePO4-like electrode: the expected curve holds a flat plateau near 3.4 V to about 155 mAh per gram; the observed one, slightly lower, ends near 95 mAh per gram.",
+          "x": {
+            "label": "Specific capacity",
+            "unit": "mAh/g",
+            "min": 0,
+            "max": 170,
+            "ticks": [
+              0,
+              40,
+              80,
+              120,
+              160
+            ]
+          },
+          "y": {
+            "label": "Voltage",
+            "unit": "V vs Li⁺/Li",
+            "min": 2.45,
+            "max": 3.65,
+            "ticks": [
+              2.5,
+              3.0,
+              3.5
+            ]
+          },
+          "series": [
+            {
+              "label": "Expected",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  3.55
+                ],
+                [
+                  4,
+                  3.44
+                ],
+                [
+                  20,
+                  3.42
+                ],
+                [
+                  130,
+                  3.4
+                ],
+                [
+                  150,
+                  3.36
+                ],
+                [
+                  157,
+                  3.2
+                ],
+                [
+                  160,
+                  2.5
+                ]
+              ],
+              "smooth": true,
+              "tone": "accent"
+            },
+            {
+              "label": "Observed",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  3.52
+                ],
+                [
+                  4,
+                  3.4
+                ],
+                [
+                  15,
+                  3.37
+                ],
+                [
+                  80,
+                  3.35
+                ],
+                [
+                  92,
+                  3.28
+                ],
+                [
+                  97,
+                  3.1
+                ],
+                [
+                  99,
+                  2.5
+                ]
+              ],
+              "smooth": true,
+              "tone": "warn"
+            }
+          ],
+          "assumptions": [
+            "A LiFePO₄-like plateau near 3.4 V; capacities illustrative."
+          ]
+        }
       ],
       "relatedIds": [
         "concept.bt_active_mass",
@@ -159,6 +375,69 @@
       "safetyNotes": [
         "Rapid capacity loss accompanied by swelling, heating or gas evolution means the cell should be taken off test immediately and isolated. Do not continue cycling to 'see what happens'."
       ],
+      "figures": [
+        {
+          "id": "symptom",
+          "kind": "plot",
+          "title": "Steady fade and a sudden knee",
+          "caption": "A steady fade and a sudden 'knee' tend to have different origins: gradual, continuous losses on one hand; an onset — a resistance that suddenly limits the cut-off, an interface that breaks down, contact that is lost — on the other. Plot coulombic efficiency and the voltage curves from the same cycles before choosing between the causes below.",
+          "alt": "Capacity retention against cycle number up to 500: one trace fades steadily to 90 percent; the other fades slowly and then drops sharply after about 300 cycles to near 55 percent.",
+          "x": {
+            "label": "Cycle",
+            "min": 0,
+            "max": 500,
+            "ticks": [
+              0,
+              100,
+              200,
+              300,
+              400,
+              500
+            ]
+          },
+          "y": {
+            "label": "Capacity retention",
+            "unit": "%",
+            "min": 50,
+            "max": 102,
+            "ticks": [
+              50,
+              60,
+              70,
+              80,
+              90,
+              100
+            ]
+          },
+          "series": [
+            {
+              "label": "Steady fade",
+              "model": "expr",
+              "y": "100 - 0.02*x",
+              "n": 100,
+              "tone": "accent"
+            },
+            {
+              "label": "Knee",
+              "model": "expr",
+              "y": "100 - 0.03*x - 30/(1 + exp(-(x - 330)/30))",
+              "n": 400,
+              "tone": "warn"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 80,
+              "text": "80%: end of life",
+              "tone": "muted",
+              "at": "left"
+            }
+          ],
+          "assumptions": [
+            "A linear fade against a fade with an accelerating knee; cycle numbers illustrative."
+          ]
+        }
+      ],
       "relatedIds": [
         "method.long_term_cycling",
         "method.coulombic_efficiency",
@@ -223,6 +502,144 @@
       "safetyNotes": [
         "Reversed polarity can damage a cell and in some chemistries is hazardous. Verify connections before starting rather than diagnosing afterwards."
       ],
+      "figures": [
+        {
+          "id": "symptom",
+          "kind": "plot",
+          "title": "A smooth charge and a distorted one",
+          "caption": "Steps, noise and sudden drops on what should be a smooth curve can come from changing contact resistance, current-range switching or coarse logging — or from the cell itself. Repeated sudden drops during charging can also mean an internal short is forming: stop the test and follow your laboratory's procedure for that cell.",
+          "alt": "Cell voltage against time during a 10 hour charge: the normal curve rises smoothly to the cut-off; the abnormal one rises, then repeatedly drops suddenly and recovers, never reaching the cut-off.",
+          "x": {
+            "label": "Charge time",
+            "unit": "h",
+            "min": 0,
+            "max": 10,
+            "ticks": [
+              0,
+              2,
+              4,
+              6,
+              8,
+              10
+            ]
+          },
+          "y": {
+            "label": "Cell voltage",
+            "unit": "V",
+            "min": 2.95,
+            "max": 4.1,
+            "ticks": [
+              3.0,
+              3.5,
+              4.0
+            ]
+          },
+          "series": [
+            {
+              "label": "Normal",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  3.0
+                ],
+                [
+                  0.2,
+                  3.35
+                ],
+                [
+                  2,
+                  3.45
+                ],
+                [
+                  8,
+                  3.55
+                ],
+                [
+                  9.5,
+                  3.7
+                ],
+                [
+                  9.9,
+                  4.0
+                ],
+                [
+                  10,
+                  4.0
+                ]
+              ],
+              "smooth": true,
+              "tone": "accent"
+            },
+            {
+              "label": "Abnormal",
+              "model": "points",
+              "points": [
+                [
+                  0,
+                  3.0
+                ],
+                [
+                  0.2,
+                  3.35
+                ],
+                [
+                  2,
+                  3.45
+                ],
+                [
+                  5,
+                  3.5
+                ],
+                [
+                  5.6,
+                  3.53
+                ],
+                [
+                  5.65,
+                  3.4
+                ],
+                [
+                  6.4,
+                  3.5
+                ],
+                [
+                  6.45,
+                  3.38
+                ],
+                [
+                  7.5,
+                  3.48
+                ],
+                [
+                  7.55,
+                  3.33
+                ],
+                [
+                  9,
+                  3.42
+                ],
+                [
+                  10,
+                  3.45
+                ]
+              ],
+              "tone": "warn"
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 4.0,
+              "text": "cut-off",
+              "tone": "muted",
+              "at": "left"
+            }
+          ],
+          "assumptions": [
+            "A smooth charge curve against one with repeated sudden drops; shapes only."
+          ]
+        }
+      ],
       "relatedIds": [
         "concept.bt_sampling",
         "concept.bt_controlled_vs_measured",
@@ -280,6 +697,130 @@
       ],
       "safetyNotes": [
         "A developing internal short can escalate. A cell showing persistent efficiency above 100% together with heating should be taken off test and isolated."
+      ],
+      "figures": [
+        {
+          "id": "symptom",
+          "kind": "plot",
+          "title": "Efficiency that stays above 100%",
+          "caption": "More charge out than in, cycle after cycle, is not extra performance. It can come from a soft short that hides part of the charge, a shuttle, charge carried over from an earlier cycle, an entry or resolution problem, or steps that are not comparable — the checks below tell these apart.",
+          "alt": "Coulombic efficiency against cycle number up to 20: the normal trace rises from about 96 percent and levels just below 100 percent; the abnormal one rises above 100 percent from cycle 3 and stays there.",
+          "x": {
+            "label": "Cycle",
+            "min": 0,
+            "max": 20,
+            "ticks": [
+              0,
+              5,
+              10,
+              15,
+              20
+            ]
+          },
+          "y": {
+            "label": "Coulombic efficiency",
+            "unit": "%",
+            "min": 95.5,
+            "max": 102,
+            "ticks": [
+              96,
+              98,
+              100,
+              102
+            ]
+          },
+          "series": [
+            {
+              "label": "Normal",
+              "model": "expr",
+              "y": "99.9 - 4*exp(-(x - 1)/1.5)",
+              "n": 200,
+              "from": 1,
+              "to": 20,
+              "tone": "accent"
+            },
+            {
+              "label": "Abnormal",
+              "model": "points",
+              "points": [
+                [
+                  1,
+                  96.5
+                ],
+                [
+                  2,
+                  98.9
+                ],
+                [
+                  3,
+                  100.6
+                ],
+                [
+                  4,
+                  101.1
+                ],
+                [
+                  5,
+                  100.7
+                ],
+                [
+                  6,
+                  101.3
+                ],
+                [
+                  7,
+                  100.9
+                ],
+                [
+                  8,
+                  101.0
+                ],
+                [
+                  9,
+                  100.8
+                ],
+                [
+                  10,
+                  101.2
+                ],
+                [
+                  12,
+                  100.9
+                ],
+                [
+                  14,
+                  101.1
+                ],
+                [
+                  16,
+                  100.7
+                ],
+                [
+                  18,
+                  101.0
+                ],
+                [
+                  20,
+                  100.9
+                ]
+              ],
+              "tone": "warn",
+              "dots": true
+            }
+          ],
+          "hmarks": [
+            {
+              "y": 100,
+              "text": "100%",
+              "tone": "muted",
+              "at": "left",
+              "below": true
+            }
+          ],
+          "assumptions": [
+            "A formation-like rise towards 99.9% against values persistently above 100%; numbers illustrative."
+          ]
+        }
       ],
       "relatedIds": [
         "formula.coulombic_efficiency",

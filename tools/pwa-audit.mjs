@@ -13,6 +13,7 @@
 
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const BASE = 'http://localhost:8000/';
 const EXE = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -29,7 +30,7 @@ await page.waitForTimeout(1500);
 
 const man = await cdp.send('Page.getAppManifest');
 const parsed = man.parsed || {};
-const raw = JSON.parse(readFileSync('/home/claude/EDMGLAB/manifest.json', 'utf8'));
+const raw = JSON.parse(readFileSync(fileURLToPath(new URL('../manifest.json', import.meta.url)), 'utf8'));
 
 console.log('manifest url   :', man.url);
 console.log('parse errors   :', man.errors?.length ? man.errors : 'none');

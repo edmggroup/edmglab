@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Fundamentals — Roadmap P1. The CONCEPT stage: the quantities everything else in EDMGLAB is built from. Every record carries a Learn version and a Research version of the same idea; the header switch chooses which is shown, and the two are the SAME record rather than two pages that can drift apart. DRAFT — pending review by the research group.",
+  "_README": "Fundamentals — Roadmap P1. The CONCEPT stage: the quantities everything else in EDMGLAB is built from. Every record carries a Learn version and a Research version of the same idea; the header switch chooses which is shown, and the two are the SAME record rather than two pages that can drift apart.",
   "_note": "These records deliberately define quantities rather than describe materials, so they contain no measured values and need no citations. Where a number appears it is either definitional (a coulomb is an ampere-second) or an arithmetic consequence.",
   "categories": [
     {

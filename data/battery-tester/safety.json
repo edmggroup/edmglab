@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_kind": "safety",
-  "_README": "Battery tester safety — Instrumentation spec §12. This is ORIENTATION, not a procedure: it explains what each hazard is, how it presents in the data, and what the instrument can and cannot protect against. It deliberately gives NO handling procedure for damaged, leaking, swollen, shorted or otherwise hazardous cells — that must come from your institution's own written safety procedure and training. DRAFT — review with your safety officer.",
+  "_README": "Battery tester safety — Instrumentation spec §12. This is ORIENTATION, not a procedure: it explains what each hazard is, how it presents in the data, and what the instrument can and cannot protect against. It deliberately gives NO handling procedure for damaged, leaking, swollen, shorted or otherwise hazardous cells — that must come from your institution's own written safety procedure and training. Your institution's procedures and your safety officer's instructions take precedence over anything here.",
 
   "preamble": "Every limit below is something the instrument can be told to enforce. None of them prevents a hazard — they stop a test once a threshold is crossed. Preventing hazards is a matter of cell selection, assembly, protocol design and the condition of the cell before it ever reaches a channel.",
 

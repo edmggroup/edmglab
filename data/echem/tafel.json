@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_kind": "tafel",
-  "_README": "Tafel analysis support content — Instrumentation spec §29. The validity checklist is deliberately placed BEFORE the analysis on the page: the first question is whether Tafel analysis applies at all, not what the slope is. DRAFT — pending review by the research group.",
+  "_README": "Tafel analysis support content — Instrumentation spec §29. The validity checklist is deliberately placed BEFORE the analysis on the page: the first question is whether Tafel analysis applies at all, not what the slope is.",
 
   "preamble": "Work down the page in order. Answer the four questions first — they decide whether a Tafel slope is a meaningful quantity for the system in front of you. Then use the analysis below, where the response is generated from parameters you set, so the fitted slope can be compared against the slope the model actually contains. Move the fitting window into the wrong region and watch the fit return a confident, well-correlated, wrong answer.",
 

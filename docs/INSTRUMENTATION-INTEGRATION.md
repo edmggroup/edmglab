@@ -601,7 +601,12 @@ the specific defect; removed, back to zero.
 
 28 formulas across supercapacitor, battery, kinetics and shared/electrode domains, each with its
 valid context, assumptions, limitations and cross-references. Every one was checked against a
-hand-worked value; 28/28 agree. The library is draft and pending review by the research group.
+hand-worked value; 28/28 agree.
+
+*Since extended (December 2026):* 15 characterisation formulas joined them, and every formula now
+carries a worked example. Each example stores only its inputs; the answer is computed live, and
+`tools/numericals-test.mjs` checks all 43 against the range their wording assumes. The examples
+were also re-derived independently, outside the app's expression engine, before they were added.
 
 ---
 
@@ -1861,6 +1866,8 @@ is unchanged: everything in this repository must still be safe to be public.
 ---
 
 ## 25. Getting the draft content reviewed
+
+> **Superseded.** The review system described in §25–§27 was removed at the group's request in December 2026: the review page, its libraries, `data/review.json`, the Word export, `Review.gs` and every draft label. These sections are kept as a record of what was built and why.
 
 Every page in EDMGLAB says its content is draft. That has been true since the first record was written and
 it stays true until somebody who knows the field says otherwise — which nothing in the platform made

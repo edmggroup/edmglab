@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_kind": "tree",
-  "_README": "Technique-selection guide — Roadmap P9. Every leaf MUST declare cannotTell; the renderer refuses to show a recommendation without its limits. The tree is deliberately organised by the QUESTION, not by the instrument, because choosing the instrument first is how a technique gets applied outside what it can answer. DRAFT — pending review by the research group.",
+  "_README": "Technique-selection guide — Roadmap P9. Every leaf MUST declare cannotTell; the renderer refuses to show a recommendation without its limits. The tree is deliberately organised by the QUESTION, not by the instrument, because choosing the instrument first is how a technique gets applied outside what it can answer.",
   "root": "start",
 
   "nodes": {
@@ -13,7 +13,10 @@
         { "label": "What does it look like?", "detail": "Particle shape, size, coating quality, internal structure.", "next": "q_morph" },
         { "label": "How much surface and porosity does it have?", "detail": "Surface area, pore size, pore volume.", "next": "q_surface" },
         { "label": "What is it made of, and how much?", "detail": "Elements, quantities, oxidation state, where they are.", "next": "q_comp" },
-        { "label": "How much of something is in it?", "detail": "Carbon content, water content, binder content, thermal stability.", "next": "leaf_tga" }
+        { "label": "How much of something is in it?", "detail": "Carbon content, water content, binder content, thermal stability.", "next": "leaf_tga" },
+        { "label": "How does it behave when heated?", "detail": "Melting, decomposition, reactions — and how much heat or mass is involved.", "next": "q_thermal" },
+        { "label": "What came out of the cell?", "detail": "Gas a cell released, or what dissolved into the electrolyte.", "next": "q_products" },
+        { "label": "What is its band gap?", "detail": "Where a semiconductor starts to absorb light.", "next": "leaf_uvvis" }
       ]
     },
 
@@ -24,7 +27,8 @@
       "options": [
         { "label": "Bulk powder, likely crystalline", "detail": "Standard case: identify phases and lattice parameters.", "next": "leaf_xrd" },
         { "label": "A few nanoparticles, or a specific region", "detail": "Too little for XRD, or you need structure from one region.", "next": "leaf_tem" },
-        { "label": "Distinguishing polymorphs or carbon disorder", "detail": "Phases similar by XRD, or carbon materials.", "next": "leaf_raman" }
+        { "label": "Distinguishing polymorphs or carbon disorder", "detail": "Phases similar by XRD, or carbon materials.", "next": "leaf_raman" },
+        { "label": "Local structure in amorphous or disordered material", "detail": "Hard carbons, glasses, interphases — where diffraction sees little.", "next": "leaf_nmr" }
       ]
     },
 
@@ -57,7 +61,28 @@
         { "label": "Accurate bulk quantities", "detail": "Stoichiometry, trace impurities, dissolved metals — including lithium.", "next": "leaf_icp" },
         { "label": "The outermost few nanometres, with chemical state", "detail": "SEI composition, oxidation states, surface species.", "next": "leaf_xps" },
         { "label": "Where the elements are, in an image", "detail": "Is the coating where you think it is?", "next": "leaf_eds" },
-        { "label": "Which functional groups are present", "detail": "Binder, surface functionalisation, residual solvent.", "next": "leaf_ftir" }
+        { "label": "Which functional groups are present", "detail": "Binder, surface functionalisation, residual solvent.", "next": "leaf_ftir" },
+        { "label": "Where lithium or sodium sits, and in how many environments", "detail": "Light elements that X-rays barely see.", "next": "leaf_nmr" }
+      ]
+    },
+
+    "q_thermal": {
+      "crumb": "Thermal behaviour",
+      "question": "Mass, or heat?",
+      "hint": "The two are run together more often than not, for a reason: a mass loss without the heat, or a heat event without the mass, is half the picture.",
+      "options": [
+        { "label": "How much mass is lost, and where", "detail": "Carbon, water or binder content; decomposition steps.", "next": "leaf_tga" },
+        { "label": "Where it melts, crystallises or reacts — and how much heat", "detail": "Phase transitions, exothermic onsets, enthalpies.", "next": "leaf_dsc" }
+      ]
+    },
+
+    "q_products": {
+      "crumb": "What came out",
+      "question": "A gas, or something dissolved?",
+      "hint": "Both need the sampling stated in full — what reaches the instrument depends on how it was taken out of the cell.",
+      "options": [
+        { "label": "Gas, or volatile decomposition products", "detail": "What a cell released, or what an electrolyte broke down into.", "next": "leaf_gcms" },
+        { "label": "A coloured species dissolved in the electrolyte", "detail": "Polysulfides, dissolved transition-metal complexes.", "next": "leaf_uvvis" }
       ]
     },
 
@@ -288,6 +313,80 @@
         "A trustworthy small mass change without a blank, because buoyancy produces artefacts of the same order"
       ],
       "next": "technique.tga"
+    },
+
+    "leaf_dsc": {
+      "technique": "Differential scanning calorimetry (DSC)",
+      "crumb": "DSC",
+      "summary": "Measure the heat flowing into or out of a sample as it is heated — melting, crystallisation, glass transitions and reactions, with their enthalpies.",
+      "canTell": [
+        "The temperatures of thermal events, under the conditions used",
+        "Whether each event absorbs or releases heat",
+        "How much heat an event involves, once calibrated",
+        "How the thermal stability of electrolytes, binders and electrodes compares"
+      ],
+      "cannotTell": [
+        "What the event is — DSC sees heat, not chemistry",
+        "Whether mass was lost; read it beside a TGA curve run the same way",
+        "When a whole cell will go into thermal runaway — a few milligrams is not a cell",
+        "An onset temperature that holds at a different heating rate"
+      ],
+      "next": "technique.dsc"
+    },
+
+    "leaf_nmr": {
+      "technique": "Solid-state or solution NMR",
+      "crumb": "NMR",
+      "summary": "Measure the local chemical environment of one chosen isotope — ⁷Li, ²³Na, ³¹P, ¹⁹F, ¹³C — including in disordered material diffraction cannot see.",
+      "canTell": [
+        "How many local environments an element occupies",
+        "Local structure in amorphous or disordered material",
+        "Electrolyte decomposition products, by solution NMR",
+        "Whether metallic lithium or sodium has deposited"
+      ],
+      "cannotTell": [
+        "Anything about an isotope you did not measure",
+        "Amounts from peak areas, unless the experiment was set up to be quantitative",
+        "Long-range order or crystal phase — NMR is local",
+        "What the sample was like in the cell, if it met air afterwards"
+      ],
+      "next": "technique.nmr"
+    },
+
+    "leaf_uvvis": {
+      "technique": "UV-visible absorption spectroscopy (UV-Vis)",
+      "crumb": "UV-Vis",
+      "summary": "Measure how much light a sample absorbs across ultraviolet and visible wavelengths — concentrations in solution, and the optical band gap of a solid.",
+      "canTell": [
+        "How concentrated an absorbing species is, once calibrated",
+        "An optical band gap estimate from the absorption edge (Tauc analysis)",
+        "Whether something dissolved from an electrode into the electrolyte"
+      ],
+      "cannotTell": [
+        "What a species is, from a broad band alone",
+        "A band gap without stating the Tauc exponent and the fitted range",
+        "Electronic conductivity — an optical gap is not a conduction activation energy",
+        "A concentration outside the calibrated, linear range"
+      ],
+      "next": "technique.uvvis"
+    },
+
+    "leaf_gcms": {
+      "technique": "Gas chromatography–mass spectrometry (GC-MS)",
+      "crumb": "GC-MS",
+      "summary": "Separate volatile compounds by how long each takes to cross a column, then identify each from its mass spectrum.",
+      "canTell": [
+        "Which volatile compounds a cell or an electrolyte contains",
+        "Relative amounts, and absolute amounts once calibrated",
+        "Whether a solvent or additive was consumed"
+      ],
+      "cannotTell": [
+        "Anything that is not volatile — salts, polymers, inorganic interphase species",
+        "Amounts of different compounds compared with each other, without calibration",
+        "A certain identification from a library match alone",
+        "Hydrogen on a standard MS setup — that usually needs a thermal-conductivity detector"
+      ],
+      "next": "technique.gcms"
     }
   }
 }

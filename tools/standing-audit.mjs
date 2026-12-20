@@ -19,6 +19,12 @@ const EXE = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const VIEWPORTS = [
   { name: 'phone',   width: 390,  height: 844 },
   { name: 'tablet',  width: 834,  height: 1112 },
+  /* 1366×768 is the commonest laptop there is, and it is SHORTER than the
+     1440×900 this audit used to stop at. The sidebar fitted 900 and overflowed
+     768 for weeks without anything noticing, because the only desktop size
+     checked was the roomy one. Requirement 2 is about the menu not needing to
+     be scrolled; the screen it is actually used on has to be in the list. */
+  { name: 'laptop',  width: 1366, height: 768 },
   { name: 'desktop', width: 1440, height: 900 }
 ];
 
@@ -109,14 +115,24 @@ const CHECK = `(() => {
     return !!s.closest('.has-enlarge');
   }).length;
 
-  // 5 · the menu must not need scrolling to reach its items
-  const sb = document.querySelector('.app-sidebar');
+  /* 5 · the menu must not need scrolling to reach its items
+     .app-sidebar was the wrong element to measure and this check could never
+     have failed: the sidebar is a flex column whose height always equals its
+     container's, and the list inside it — .nav-scroll — is what actually
+     overflows. It was over by 27px on a 1366×768 laptop the whole time this
+     check was reporting "none". Measure the scroller. */
+  const sb = document.querySelector('.nav-scroll') || document.querySelector('.app-sidebar');
   if (sb && sb.scrollHeight > sb.clientHeight + 2) out.menuScroll = sb.scrollHeight + ' > ' + sb.clientHeight;
   return out;
 })()`;
 
+/* Named, not VIEWPORTS[2]. Inserting the laptop viewport moved the desktop
+   from index 2 to index 3, and an index that quietly means something else
+   after a list edit is this project's oldest defect in miniature. */
+const DESKTOP = VIEWPORTS.find((v) => v.name === 'desktop');
+
 const browser = await chromium.launch({ executablePath: EXE });
-const ctx = await browser.newContext({ viewport: VIEWPORTS[2] });
+const ctx = await browser.newContext({ viewport: DESKTOP });
 const page = await ctx.newPage();
 await page.goto(BASE, { waitUntil: 'load' });
 await page.waitForTimeout(1200);
@@ -159,7 +175,7 @@ for (const vp of VIEWPORTS) {
 }
 
 /* ── Fixed axes: pin every chart to hard ranges and re-check containment. ── */
-await page.setViewportSize(VIEWPORTS[2]);
+await page.setViewportSize(DESKTOP);
 const pinned = [];
 for (const hash of routes) {
   await page.evaluate((h) => { location.hash = h.slice(1); }, hash);

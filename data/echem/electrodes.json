@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Three-electrode system — Instrumentation spec §16 and §17. DRAFT content: scientifically defensible and vendor-neutral, but review before treating as teaching material.",
+  "_README": "Three-electrode system — Instrumentation spec §16 and §17.",
   "items": [
     {
       "id": "diagram.three_electrode",
@@ -12,7 +12,6 @@
           "label": "Working electrode (WE)",
           "quantity": "both",
           "detail": {
-            "_draft": true,
             "function": "The electrode carrying the reaction you actually care about. Its potential is what the instrument controls (or measures), and the current flowing through it is what the instrument measures (or controls).",
             "quantity": "Both — the WE sits at the centre of the experiment. In potentiostatic mode its potential is controlled and its current measured; in galvanostatic mode the roles swap.",
             "role": "Everything reported about the material comes from this interface. The electrode/electrolyte interface here is the object of study; every other part of the cell exists to make measuring it possible.",
@@ -30,7 +29,6 @@
           "label": "Reference electrode (RE)",
           "quantity": "measured",
           "detail": {
-            "_draft": true,
             "function": "Provides a stable, known potential against which the working electrode's potential is measured. It is a ruler, not a participant.",
             "quantity": "Measured — the RE defines the zero of the potential scale. Ideally no current passes through it at all.",
             "role": "Because current through the reference would polarise it and shift its potential, the instrument's voltage-sensing input is deliberately high-impedance. This is exactly why a third electrode is needed: in a two-electrode cell, the same electrode has to both carry current and provide the potential reference, and it cannot do both well.",
@@ -50,7 +48,6 @@
           "label": "Counter electrode (CE)",
           "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "Completes the current path. Whatever current the experiment demands at the working electrode flows back through here.",
             "quantity": "Controlled indirectly — the instrument adjusts the potential applied at the CE in order to achieve the requested condition at the WE. That adjustment is the feedback loop in action.",
             "role": "A supporting part, not an object of study. Its own reaction is not what you are measuring, which is why it should be chosen so as not to interfere: sufficient area that it does not limit the current, and a material that will not contaminate the electrolyte.",
@@ -68,7 +65,6 @@
           "label": "Electrolyte",
           "quantity": "none",
           "detail": {
-            "_draft": true,
             "function": "Carries ionic current between the electrodes and sets the potential window within which the measurement is meaningful.",
             "quantity": "Neither. The electrolyte is part of the system under study, not an instrument function.",
             "role": "Its conductivity sets the uncompensated resistance between the working and reference electrodes; its stability window bounds the potentials you can usefully apply.",
@@ -87,7 +83,6 @@
           "label": "Potential measurement path (WE ↔ RE)",
           "quantity": "measured",
           "detail": {
-            "_draft": true,
             "function": "The high-impedance sensing path along which the instrument measures the working electrode's potential relative to the reference.",
             "quantity": "Measured — and deliberately carries essentially no current.",
             "role": "This is half of why the three-electrode configuration exists. Separating the sensing path from the current path means the potential can be measured against a reference that is not being polarised by the cell current.",
@@ -104,7 +99,6 @@
           "label": "Current path (WE ↔ CE)",
           "quantity": "controlled",
           "detail": {
-            "_draft": true,
             "function": "The path the cell current actually takes: through the working electrode, the electrolyte, and back through the counter electrode.",
             "quantity": "Controlled in galvanostatic mode, measured in potentiostatic mode — but in both cases this is the path that carries the charge.",
             "role": "The other half of why three electrodes are used. Current flows here and nowhere near the reference, so the reference can stay at a stable potential while the experiment runs.",

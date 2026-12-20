@@ -705,6 +705,12 @@ Your access answer changes this section's status substantially. In v0.1 Apps Scr
 2. **Cross-device progress sync.** Quiz progress and calculator history currently live in `localStorage`, which is per-device. Syncing to a Sheet keyed by institutional email would let progress follow a student from phone to lab desktop. A convenience, not a record.
 3. **Shared protocol submissions.** A student proposes a new protocol through a form; it lands in a Sheet for your approval before entering `protocols.json`.
 
+4. **Accounts.** ✅ **Built.** People ask to join from the sign-in screen, the admin approves from a link in an email, and a forgotten PIN resets itself by one-time code. `docs/apps-script/Accounts.gs`, deployed in the same project as `AccessControl.gs` — one project, because an Apps Script project has one `doGet` and one `doPost`, and a second deployment would mean a second copy of the group list.
+
+   This is also the one place where the backend buys something the static site genuinely cannot have. In the file-based modes the browser does the PIN checking, so every salt and hash has to be published, and a four-digit PIN does not survive that. With a server in the login path the hash stays at the endpoint, peppered with a key held in Script Properties, and the browser is given only the salt for the account being tried — the PIN itself still never crosses the network. The price is that a **first** sign-in needs a connection, and the admin page says so. Signing in is by name — the address is collected once and used only for delivery, and the endpoint refuses two accounts whose names match so that a name identifies exactly one person. See `docs/apps-script/ACCOUNTS.md`, and `tools/accounts-test.mjs` for the 65 assertions that hold the two halves to the same contract.
+
+   **It still does not make the content private.** Approval decides who is on the list. The files remain readable by anyone with the URL, and the two-tier rule below is unchanged.
+
 ### J.2 If and when you build it
 
 The shape: a Google Sheet as datastore, one tab per purpose, and an Apps Script project deployed as a Web App exposing `doGet(e)`/`doPost(e)` and returning JSON via `ContentService`. The frontend calls it only through `data.js`, which is the single place in the app that knows where content comes from — which is why adding this later is additive rather than a rewrite. This is the `Code.gs` + `Index.html` pairing you mentioned; `Index.html` is only needed if you also want a small moderation view served from within the Apps Script project itself.
@@ -925,11 +931,7 @@ INSTRUMENTATION-INTEGRATION §22 and §23.
 from your benches; §E.5 explains why the quirks are the part that matters. The file, its annotated template
 and the view that renders it are all in place — only the content is missing, and only you can write it.
 
-**The content itself is draft — and there is now a way to change that.** Roughly 76,000 words, which js/lib/review-units.js resolves into 285 reviewable entries (more than the 223 records, because the document-shaped files hold prose too). `tools/export-review.mjs` writes them to Word for circulation; `#/review` records verdicts; `finalised` in data/review.json turns a page's footer from draft to checked. See INSTRUMENTATION-INTEGRATION §25. What remains is people reading it. Across 223 records, every page marked as such. The
-health check validates structure, not truth: nothing in it can tell you a definition is wrong, only that it
-is shaped correctly. The safety section needs your safety officer specifically. A correction flow now exists
-at `#/suggest`, reachable from a line under every page, so what a reader notices can be recorded rather than
-remembered.
+**Review labels were removed at the group's request.** Every page used to say *draft*, and a Content Review module recorded verdicts against 285 entries; both are gone, and the app now makes no statement about review status either way. The health check still validates structure, not truth: it cannot tell you a definition is wrong, only that it is shaped correctly. A correction flow exists at `#/suggest`, reachable from a line under every page, so what a reader notices can be recorded rather than remembered.
 
 ## Where the project stands
 

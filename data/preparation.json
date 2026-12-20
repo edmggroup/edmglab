@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "_kind": "preparation",
-  "_README": "Electrode preparation — Roadmap P9. This is a DECISION GUIDE, not a laboratory SOP: it explains what each choice does and how it shows up later in the electrochemistry. Your group's own written procedure always takes precedence, and nothing here substitutes for training. DRAFT — pending review by the research group.",
+  "_README": "Electrode preparation — Roadmap P9. This is a DECISION GUIDE, not a laboratory SOP: it explains what each choice does and how it shows up later in the electrochemistry. Your group's own written procedure always takes precedence, and nothing here substitutes for training.",
 
   "preamble": "Most results reported as properties of a material are properties of an electrode. The same powder, made into two electrodes with different loading, thickness or binder content, gives two different rate capabilities, two different resistances and two different capacitances — and nothing in the electrochemical data says which difference came from the material. Preparation is therefore not the step before the experiment. It is part of the experiment, and it has to be recorded like one.",
 

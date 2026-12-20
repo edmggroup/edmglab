@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Equivalent-circuit elements — Instrumentation spec §26. Every element record deliberately carries BOTH the process it is commonly associated with AND what that association does not license, because naming an element after a process is the single most common way an equivalent-circuit fit turns into an unsupported physical claim. DRAFT — pending review by the research group.",
+  "_README": "Equivalent-circuit elements — Instrumentation spec §26. Every element record deliberately carries BOTH the process it is commonly associated with AND what that association does not license, because naming an element after a process is the single most common way an equivalent-circuit fit turns into an unsupported physical claim.",
 
   "preamble": "Work through the explorer first: select an element, move its parameter, and learn to recognise its signature in the Nyquist and Bode plots on sight. Then look at the second section, where two entirely different circuits are shown producing the same spectrum exactly — that is the constraint every equivalent-circuit interpretation has to live inside.",
 

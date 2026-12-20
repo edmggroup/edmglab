@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "_kind": "mapping",
+  "_README": "The techniques the group's Research Group Management System offers when somebody logs a characterisation run — copied from `const TECHNIQUES` in that app's source. Each is mapped to the EDMGLAB page or pages that explain it, so a student who has just booked an XRD scan there can find out here what it can and cannot tell them. tools/rgms-coverage-test.mjs fails if any entry maps to nothing, or to an id that does not exist. The list itself lives in the other app and is not fetched: when a technique is added there, add it here, and the test will say what page is missing.",
+  "source": {
+    "app": "Research Group Management System",
+    "url": "https://edmggroup.github.io/edmg/",
+    "constant": "TECHNIQUES",
+    "copied": "2026-12-20"
+  },
+  "techniques": [
+    {"label": "CV (Cyclic Voltammetry)", "ids": ["method.cv"]},
+    {"label": "GCD (Galvanostatic Charge-Discharge)", "ids": ["method.gcd_ec", "method.cc_charge_discharge"]},
+    {"label": "Battery Testing", "ids": ["method.cc_charge_discharge", "method.cccv", "method.rate_capability"]},
+    {"label": "Cycling Test", "ids": ["method.long_term_cycling", "method.capacity_retention", "method.coulombic_efficiency"]},
+    {"label": "EIS (Impedance Spectroscopy)", "ids": ["method.eis", "method.eis_fitting"]},
+    {"label": "XRD", "ids": ["technique.xrd"]},
+    {"label": "SEM", "ids": ["technique.sem", "technique.eds"]},
+    {"label": "TEM", "ids": ["technique.tem"]},
+    {"label": "TGA/DSC", "ids": ["technique.tga", "technique.dsc"]},
+    {"label": "NMR", "ids": ["technique.nmr"]},
+    {"label": "UV-Vis", "ids": ["technique.uvvis"]},
+    {"label": "FTIR", "ids": ["technique.ftir"]},
+    {"label": "BET (Surface Area)", "ids": ["technique.bet"]},
+    {"label": "XPS", "ids": ["technique.xps"]},
+    {"label": "Raman", "ids": ["technique.raman"]},
+    {"label": "GC-MS", "ids": ["technique.gcms"]},
+    {"label": "Other", "ids": [], "other": true}
+  ]
+}

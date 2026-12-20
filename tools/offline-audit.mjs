@@ -17,9 +17,12 @@
 
 import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const BASE = 'http://localhost:8000/';
-const ROOT = '/home/claude/EDMGLAB/';
+// Resolved from this file, not hard-coded: the project moved once and a fixed
+// path made the audit fail before it had checked anything.
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const EXE = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 const swSrc = readFileSync(ROOT + 'service-worker.js', 'utf8');

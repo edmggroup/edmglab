@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "_README": "Battery tester fundamentals — Instrumentation spec §1 and §2. DRAFT: written to be scientifically defensible and vendor-neutral, but every entry must be reviewed by the research group before it is treated as teaching material. Contains NO instrument specifications: those belong in instruments.json, filled from your own manuals.",
+  "_README": "Battery tester fundamentals — Instrumentation spec §1 and §2. Contains NO instrument specifications: those belong in instruments.json, filled from your own manuals.",
   "items": [
     {
       "id": "concept.bt_controlled_vs_measured",
