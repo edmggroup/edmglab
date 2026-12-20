@@ -37,7 +37,10 @@ const NUM = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/;
    subscript characters the formulas actually use (Δ, η, σ, α, ₀…). */
 const IDENT = /^[A-Za-z_Ͱ-Ͽ₀-₟][A-Za-z0-9_Ͱ-Ͽ₀-₟]*/;
 
-function tokenize(src) {
+/* Exported for the worked-example renderer, which substitutes numbers for
+   symbols token by token rather than by text search — a text search would
+   replace the "m" inside "m_total". */
+export function tokenize(src) {
   const out = [];
   let s = String(src);
   let i = 0;
@@ -86,15 +89,36 @@ export const FUNCTIONS = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan,
   asin: Math.asin, acos: Math.acos, atan: Math.atan,
   min: Math.min, max: Math.max,
-  pow: Math.pow
+  pow: Math.pow,
+  // Heaviside step, ½ at zero so step(x − a) + step(a − x) = 1 everywhere —
+  // lets a figure switch a term on at a time without comparison operators.
+  step: (x) => (x > 0 ? 1 : x < 0 ? 0 : 0.5)
 };
 
-/** Physical constants an expression may reference by name. */
+/** Physical constants an expression may reference by name.
+ *  Names longer than one letter (NA, hP, c0) are deliberate: a one-letter
+ *  constant would shadow any variable of the same name in every formula, and
+ *  the health check would then report that variable as unused. */
 export const CONSTANTS = {
   F: 96485.332,        // C/mol      Faraday constant
   R: 8.314462618,      // J/(mol·K)  gas constant
   PI: Math.PI,
-  e: Math.E
+  e: Math.E,
+  NA: 6.02214076e23,   // 1/mol      Avogadro constant (exact, SI 2019)
+  hP: 6.62607015e-34,  // J·s        Planck constant (exact, SI 2019)
+  c0: 299792458        // m/s        speed of light in vacuum (exact)
+};
+
+/** How each constant is written on screen, for the worked examples.
+ *  tools/numericals-test.mjs fails if a constant above has no entry here. */
+export const CONSTANT_LABELS = {
+  F:  { sym: 'F',   name: 'Faraday constant',  value: '96 485.332', unit: 'C/mol' },
+  R:  { sym: 'R',   name: 'gas constant',      value: '8.314 462 6', unit: 'J/(mol·K)' },
+  PI: { sym: 'π',   name: 'pi',                value: '3.141 593', unit: '' },
+  e:  { sym: 'e',   name: "Euler's number",    value: '2.718 282', unit: '' },
+  NA: { sym: 'N_A', name: 'Avogadro constant', value: '6.022 140 76×10²³', unit: '1/mol' },
+  hP: { sym: 'h',   name: 'Planck constant',   value: '6.626 070 15×10⁻³⁴', unit: 'J·s' },
+  c0: { sym: 'c',   name: 'speed of light',    value: '299 792 458', unit: 'm/s' }
 };
 
 export function parse(src) {

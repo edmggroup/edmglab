@@ -17,6 +17,7 @@
  * limitations. A method page without limits teaches over-confidence.
  */
 
+import { figuresSection, ensureFigureCss, wireFigures } from './figure.js';
 import { esc, notAuthored } from '../ui.js';
 
 /* ── List view ───────────────────────────────────────────── */
@@ -123,6 +124,9 @@ export function renderMethodDetail(host, m, opts = {}) {
 
     ${controlBar(m)}
 
+    ${figuresSection(m.figures, { key: idTail(m.id), title: 'What is applied, and what comes back',
+      note: 'illustrative sketches — shapes, not data' })}
+
     ${/* Some methods have an interactive module. The link is generic — a
           record declares { interactive: { route, label } } and it appears
           here, rather than each module having to know about method pages. */
@@ -148,10 +152,6 @@ export function renderMethodDetail(host, m, opts = {}) {
     ${m.applications?.length ? section('Typical applications',
       `<ul class="lim-list">${m.applications.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`) : ''}
 
-    ${m._draft ? `<div class="callout callout-warn" style="margin-top:1.5rem">
-      <strong>Draft content.</strong> Written to be scientifically defensible, but pending review by the
-      research group before it is treated as teaching material.</div>` : ''}
-
     <style>
       /* The .mv-*, .cbar, .param and .cols rules that used to live here are now
          in css/style.css. They were always shared — the workflow, safety and
@@ -160,6 +160,8 @@ export function renderMethodDetail(host, m, opts = {}) {
          That is the same defect that once left the workstation unstyled. */
     </style>`;
 
+  ensureFigureCss();
+  wireFigures(host);
   return { destroy() {} };
 }
 

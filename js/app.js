@@ -276,14 +276,6 @@ router.route('/materials/:id', () => import('./views/materials.js'), { title: 'E
 router.route('/pathway',     () => import('./views/pathway.js'), { title: 'The Pathway' });
 router.route('/pathway/:id', () => import('./views/pathway.js'), { title: 'Pathway' });
 
-/* ── Content review ──
-   The 60,000 words are draft until somebody who knows the field says
-   otherwise, and the platform says so on every page. This is where that gets
-   recorded. It is NOT an editor: a verdict is recorded here, the change is
-   made in the JSON and committed, so scientific claims stay inside the
-   reviewable history that is the reason the content lives in git. */
-router.route('/review',      () => import('./views/review.js'), { title: 'Content Review' });
-router.route('/review/:key', () => import('./views/review.js'), { title: 'Content Review' });
 
 router.start(document.getElementById('view-outlet'));
 

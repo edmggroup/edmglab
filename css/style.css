@@ -233,18 +233,29 @@ code, kbd, samp, .num, .unit, .eqn {
 .nav-scroll::-webkit-scrollbar { width: 6px; }
 .nav-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
-.nav-group + .nav-group { margin-top: var(--sp-2); }
+.nav-group + .nav-group { margin-top: var(--sp-1); }
 .nav-group-title {
   font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.12em;
   color: var(--text-muted); font-weight: 650;
-  padding: 0 var(--sp-3) 3px;
+  padding: 2px var(--sp-3) 2px;
 }
-.nav-items { display: grid; gap: 1px; }
+/* No gap. The links carry no borders, so the 1px between them bought nothing
+   visible and cost fifteen pixels of a sidebar that has to fit 768px. */
+.nav-items { display: grid; gap: 0; }
 
+/* 28px, not 32. The sidebar carries twenty module links across four groups and
+   has to fit a 1366×768 laptop WITHOUT SCROLLING — one of the standing
+   requirements, not a preference. It did not, quietly, for weeks; adding the
+   Draft review group (since removed) is what made it obvious enough to measure.
+   28px is still above the 24×24 WCAG 2.2 target minimum that
+   tools/a11y-audit.mjs measures. DO NOT go below it to win another row, and
+   do not treat the current fit as headroom: tools/standing-audit.mjs now
+   checks 1366×768, so the next module added here fails loudly instead of
+   silently pushing the last one out of sight. */
 .nav-link {
   display: flex; align-items: center; gap: var(--sp-3);
   padding: 0 var(--sp-3);
-  min-height: 32px;
+  min-height: 28px;
   color: var(--text-2); border-radius: var(--r-sm);
   font-size: var(--fs-sm); font-weight: 500;
   position: relative;
@@ -737,69 +748,11 @@ td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-
 .issue:last-child { border-bottom: 0; }
 .issue .i-file { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
 
-/* ============================================================
-   PIN GATE  (js/lib/access.js)
-   A soft gate for shared machines — never styled to imply security.
-   ============================================================ */
-
-body.gate-open { overflow: hidden; }
-
-.gate {
-  position: fixed; inset: 0; z-index: 300;
-  display: flex; align-items: center; justify-content: center;
-  padding: var(--sp-4);
-  background: var(--bg);
-  overflow-y: auto;
-}
-.gate-card {
-  width: min(380px, 100%);
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--r-lg); padding: var(--sp-6) var(--sp-5);
-  box-shadow: var(--shadow-2); text-align: center;
-}
-.gate-card.shake { animation: edmg-shake 380ms var(--ease); }
-
-.gate-mark {
-  width: 42px; height: 42px; margin: 0 auto var(--sp-3); border-radius: 11px;
-  background: linear-gradient(140deg, var(--accent) 0%, var(--accent-dim) 100%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 60%, transparent);
-}
-.gate-title { font-size: var(--fs-xl); margin: 0 0 var(--sp-1); letter-spacing: 0.01em; }
-.gate-sub { color: var(--text-2); font-size: var(--fs-sm); margin: 0 0 var(--sp-5); }
-
-.gate-pin { display: flex; gap: var(--sp-3); justify-content: center; margin-bottom: var(--sp-3); }
-.gate-pin input {
-  width: 54px; height: 60px; text-align: center;
-  font-family: var(--font-mono); font-size: 1.6rem; font-weight: 600;
-  color: var(--text); background: var(--surface-2);
-  border: 1.5px solid var(--border-strong); border-radius: var(--r-md);
-  caret-color: var(--accent);
-}
-.gate-pin input:focus { outline: none; border-color: var(--accent); background: var(--accent-wash); }
-.gate-pin input:disabled { opacity: 0.5; }
-
-.gate-error { color: var(--danger); font-size: var(--fs-sm); min-height: 1.3em; margin: 0 0 var(--sp-2); font-weight: 550; }
-.gate-hint  { color: var(--text-muted); font-size: var(--fs-xs); margin: 0 0 var(--sp-3); }
-
-.gate-remember {
-  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  font-size: var(--fs-sm); color: var(--text-2); margin-bottom: var(--sp-4); cursor: pointer;
-}
-.gate-remember input { width: 17px; height: 17px; }
-
-.gate-submit { width: 100%; }
-
-/* .gate-note is gone: the "soft gate, not security" paragraph was removed from
-   the PIN screen at the group's request, so the rule that styled it had no
-   element left to style. Deleted rather than left behind — an orphaned rule is
-   how a stylesheet starts growing things nobody dares remove. The warning
-   itself still stands on #/admin, in js/lib/access.js and in the architecture;
-   it was only ever in the wrong place on the login screen. */
-
-@media (max-width: 380px) {
-  .gate-pin { gap: var(--sp-2); }
-  .gate-pin input { width: 48px; height: 54px; font-size: 1.4rem; }
-}
+/* PIN GATE — moved to css/gate.css.
+   The gate ships off, so these rules styled nothing on almost every visit
+   while sitting in the stylesheet every visit downloads. access-gate.js loads
+   that file on demand. Do not move them back: the shell payload budget is
+   150 KB and this file is the largest thing in it. */
 
 /* ============================================================
    RECORD LAYOUT — method, technique, workflow, safety

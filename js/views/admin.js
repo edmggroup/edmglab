@@ -353,6 +353,16 @@ export async function render(outlet) {
    localStorage, not in a variable that outlives the call. A static page cannot
    keep a secret, so it does not pretend to. See js/lib/access-live.js.       */
 
+/** The three ways the gate can work, in the order they were added. Written out
+ *  once and read from in both the status line and the selector, because two
+ *  copies of a label list is how one of them ends up saying "per-user PINs"
+ *  for a mode that no longer works that way. */
+const MODE_LABELS = {
+  shared:   'one shared PIN for the group',
+  users:    'a PIN per person, list published',
+  accounts: 'accounts — people sign up, you are emailed, hashes stay on the server'
+};
+
 async function wireLive(outlet, $) {
   const endpoint = await access.endpointUrl();
   if (!endpoint) return;
@@ -405,12 +415,41 @@ async function wireLive(outlet, $) {
                               border-top:1px solid var(--border);padding-top:.8rem">
         <div>
           <strong>Gate is ${state.enabled ? 'ON' : 'OFF'}</strong>
-          <div class="xsmall muted">Mode: ${esc(state.mode === 'users' ? 'per-user PINs' : 'one shared PIN')}${
+          <div class="xsmall muted">Mode: ${esc(MODE_LABELS[state.mode] || MODE_LABELS.shared)}${
             updated ? ` · last changed ${esc(new Date(updated).toLocaleString('en-GB'))}` : ''}</div>
         </div>
         <button type="button" class="btn btn-sm" id="lv-toggle">Turn ${state.enabled ? 'off' : 'on'}</button>
       </div>
 
+      <label class="field">
+        <span class="field-label">How people sign in</span>
+        <!-- No .gate-input here: that class now lives in css/gate.css, which
+             only the gate loads. A browser-default select also matches the
+             other controls on this page, which are all unstyled inputs. -->
+        <select id="lv-mode">
+          ${Object.entries(MODE_LABELS).map(([k, v]) =>
+            `<option value="${k}"${state.mode === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}
+        </select>
+      </label>
+      ${state.mode === 'accounts' ? callout(
+        `<strong>Accounts mode is the only one where a PIN hash is not published.</strong> The endpoint keeps
+         it and does the checking, so nobody can take the config file away and work out a four-digit PIN
+         from it. Two things follow, and both are real:
+         <br><br>· <strong>Signing in for the first time needs a connection.</strong> A device that is
+         already remembered stays signed in offline for its ${Number(state.rememberDays ?? 14)} days;
+         a fresh sign-in with no network cannot work, because the only copy of the hash is at the endpoint.
+         <br>· <strong>Emails come from the Google account that owns the deployment</strong>, and its daily
+         allowance is 100 messages on a personal address, 1500 on Workspace.`, 'info')
+        : callout(
+        `<strong>This mode publishes every PIN hash.</strong> The browser does the checking, so it has to be
+         given the salts and hashes — and a four-digit PIN is 10,000 possibilities, which means anyone who
+         downloads the config can recover a PIN with a laptop and some patience. That is an honest trade for
+         a tidiness gate, not a flaw to be hidden. <strong>Accounts mode</strong> removes it, at the cost of
+         needing a connection for a first sign-in.`, 'warn')}
+
+      <div id="lv-accounts"></div>
+
+      ${state.mode === 'accounts' ? '' : `
       <div id="lv-people">
         <div class="field-label" style="margin-bottom:.4rem">People (${users.length})</div>
         ${users.length ? `<div class="stack-sm">${users.map((u) => `
@@ -442,7 +481,7 @@ async function wireLive(outlet, $) {
           <input type="text" inputmode="numeric" maxlength="4" id="lv-pin" class="pin-field" placeholder="••••">
         </label>
         <button type="button" class="btn btn-primary" id="lv-add">Add person</button>
-      </div>
+      </div>`}
 
       <p class="xsmall muted" id="lv-status" role="status" aria-live="polite"></p>
 
@@ -450,6 +489,23 @@ async function wireLive(outlet, $) {
         The PIN is turned into a PBKDF2 hash <strong>in this browser</strong> and only the hash is sent, so a
         PIN never reaches Google and never appears in a log. Tell the person their PIN yourself — nothing
         here can show it to you again.</p>`;
+
+    /* The accounts panel is its own module, imported only when the group is
+       actually in accounts mode. admin.js is already 500 lines and is loaded
+       by anyone who opens #/admin; the approve/deny table is of no use to a
+       group running a shared PIN. */
+    if (state.mode === 'accounts') {
+      import('./admin-accounts.js')
+        .then((m) => m.mount(body.querySelector('#lv-accounts'), {
+          endpoint,
+          key: () => body.querySelector('#lv-key')?.value.trim() || '',
+          by: () => body.querySelector('#lv-by')?.value.trim() || ''
+        }))
+        .catch((e) => {
+          const el = body.querySelector('#lv-accounts');
+          if (el) el.innerHTML = callout(`The accounts panel could not load: ${esc(e.message)}`, 'warn');
+        });
+    }
 
     const status = body.querySelector('#lv-status');
     const key = () => body.querySelector('#lv-key').value.trim();
@@ -490,6 +546,21 @@ async function wireLive(outlet, $) {
       act(state.enabled ? 'Turning the gate off' : 'Turning the gate on',
         () => live.setGate(endpoint, key(), { enabled: !state.enabled, mode: state.mode }, by())));
 
+    body.querySelector('#lv-mode').addEventListener('change', (e) => {
+      const next = e.target.value;
+      if (next === state.mode) return;
+      if (!key()) { e.target.value = state.mode; say('Enter the admin key first.', true); return; }
+      /* Switching mode does NOT migrate anybody. The published user list and
+         the Accounts sheet are separate stores, and quietly copying hashes
+         from one to the other would move exactly the published-hash problem
+         that accounts mode exists to remove. Whoever switches is told. */
+      act('Switching to ' + MODE_LABELS[next],
+        () => live.setGate(endpoint, key(), { enabled: state.enabled, mode: next }, by()))
+        .then(() => say(next === 'accounts'
+          ? 'Now in accounts mode. The published list is not carried over — people register and you approve them.'
+          : 'Mode changed. Anyone with an account keeps it; this mode uses the published list instead.'));
+    });
+
     body.querySelectorAll('[data-toggle]').forEach((b) => {
       b.addEventListener('click', () => act(b.dataset.to === 'true' ? 'Restoring' : 'Suspending',
         () => live.setPersonEnabled(endpoint, key(), b.dataset.toggle, b.dataset.to === 'true', by())));
@@ -510,7 +581,10 @@ async function wireLive(outlet, $) {
       });
     });
 
-    body.querySelector('#lv-add').addEventListener('click', () => {
+    /* Absent in accounts mode, where people add themselves and an admin
+       approves. Optional-chained rather than branched, so this handler does
+       not need to know which mode it is in. */
+    body.querySelector('#lv-add')?.addEventListener('click', () => {
       const name = body.querySelector('#lv-name').value.trim();
       const pin = body.querySelector('#lv-pin').value.trim();
       if (!name) { say('Give the person a name.', true); return; }

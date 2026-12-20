@@ -51,9 +51,9 @@ export function iconRaw(name) {
  * what lets the whole navigation fit on a laptop screen without scrolling.
  */
 export const GROUPS = [
-  { id: 'learn', title: 'Learn' },
-  { id: 'lab',   title: 'Laboratory' },
-  { id: 'tools', title: 'Analysis' }
+  { id: 'learn',  title: 'Learn' },
+  { id: 'lab',    title: 'Laboratory' },
+  { id: 'tools',  title: 'Analysis' }
 ];
 
 /** Mobile bottom-nav buckets (§C.4). Exactly five, in order. */
@@ -98,7 +98,6 @@ export const MODULES = [
   // used everywhere else, so cards and page titles stay unambiguous.
   { id: 'demo',   label: 'Engine Demo',       shortLabel: 'Demo',   route: '#/demo',   icon: 'grid',  tab: 'menu', group: null, util: true, phase: 0, view: 'demo' },
   { id: 'health', label: 'Data Health Check', shortLabel: 'Health', route: '#/health', icon: 'scope', tab: 'menu', group: null, util: true, phase: 0, view: 'health' },
-  { id: 'review', label: 'Content Review',    shortLabel: 'Review', route: '#/review', icon: 'flag',  tab: 'menu', group: null, util: true, phase: 0, view: 'review' },
   { id: 'admin',  label: 'Access Control',    shortLabel: 'Access', route: '#/admin',  icon: 'lock',  tab: 'menu', group: null, util: true, phase: 0, view: 'admin' },
   /* The main way in is the footer link under every page, which carries the
      route it was clicked from. This entry is for someone who has already

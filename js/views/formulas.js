@@ -11,7 +11,7 @@ import { esc, pageHead, callout, notAuthored } from '../ui.js';
 import * as data from '../data.js';
 import { domainLabel, sourceLabel, FORMULA_CSS } from '../lib/formula-view.js';
 
-const DOMAIN_ORDER = ['supercapacitor', 'battery', 'kinetics', 'shared'];
+const DOMAIN_ORDER = ['supercapacitor', 'battery', 'kinetics', 'characterisation', 'shared'];
 
 export async function render(outlet) {
   const items = await data.items('formulas');
@@ -28,10 +28,10 @@ export async function render(outlet) {
     ${pageHead('Formula library',
       'Every equation with the configuration it is valid for, its assumptions, and a calculator that works in whatever units you measured in.')}
 
-    ${callout(`<strong>Every formula here is also a calculator.</strong> Open one and the inputs are
-      generated from the record itself — enter mA and mg if that is what you measured, and the conversion
-      to SI is shown alongside the answer. For a full worksheet from one measurement, use the
-      <a href="#/calculators">calculation workbench</a>.`, 'info')}
+    ${callout(`<strong>Every formula here has a worked example and a calculator.</strong> Open one to see
+      realistic numbers substituted step by step, then try your own — enter mA and mg if that is what you
+      measured, and the conversion to SI is shown alongside the answer. For a full worksheet from one
+      measurement, use the <a href="#/calculators">calculation workbench</a>.`, 'info')}
 
     <div class="fl-bar">
       <input type="search" id="fl-q" placeholder="Filter by name, symbol or tag…" autocomplete="off"

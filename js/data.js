@@ -66,7 +66,10 @@ const REGISTRY = {
   'preparation':         'preparation.json',
   'import-profiles':     'import-profiles.json',
   'shared/method-decision-tree': 'shared/method-decision-tree.json',
-  'shared/characterization-tree': 'shared/characterization-tree.json'
+  'shared/characterization-tree': 'shared/characterization-tree.json',
+  /* The techniques the group's management system lists, mapped to the pages
+     here that explain them. Shown on the characterisation index. */
+  'shared/rgms-techniques':     'shared/rgms-techniques.json'
 };
 
 const cache = new Map();     // key -> parsed, migrated payload

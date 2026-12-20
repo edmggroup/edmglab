@@ -8,13 +8,13 @@ An interactive platform for supercapacitors, batteries, electrode materials, cha
 >
 > The **Battery Tester** module covers the instrument, methods, cell formats and configurations, the twelve-step testing workflow, the protocol builder, troubleshooting and safety. The **Electrochemical Workstation** module covers the potentiostat and galvanostat, the three-electrode cell, the method library, CV / GCD / EIS simulators, the equivalent-circuit element explorer, Tafel analysis, method selection and troubleshooting.
 >
-> The **Formula library** and **Calculation workbench** are built: 28 formulas, each with the configuration it is valid for, and a calculator generated from the record itself. The workbench is organised by what you measured — enter a discharge curve's numbers once and everything that measurement supports is computed from them.
+> The **Formula library** and **Calculation workbench** are built: 43 formulas — 28 for electrochemistry and 15 for characterisation (XRD, BET, UV–vis, XPS, Raman, TEM, EDS, NMR, DSC, TGA, GC) — each with the configuration it is valid for, a worked example whose answer is computed live, and a calculator generated from the record itself. The workbench is organised by what you measured — enter a discharge curve's numbers once and everything that measurement supports is computed from them.
 >
 > **Fundamentals** is the entry point: 13 core quantities, each with a plain version and a research version of the SAME record so the two cannot drift. Its "Better than what?" page puts two electrodes on six normalisation bases at once and shows the ranking flip three-all — both authors can write "outperforms" truthfully about the same pair.
 >
 > **Storage chemistry** builds every mechanism from one quantity — the differential capacitance dQ/dV — and generates the voltammogram and the discharge curve from it side by side, so "capacitor-like" and "battery-like" read as one continuum. Its Quantity page slides a voltage window across a battery-type electrode and shows C = I·Δt/ΔV changing by a factor of fifty-nine, next to a real capacitor where it does not move at all.
 >
-> **Electrode preparation** explains what each formulation and processing choice does — and, the part that matters, how a mistake at each step shows up once the cell is on test. **Characterisation** covers eleven techniques, each leading with what it CANNOT tell you.
+> **Electrode preparation** explains what each formulation and processing choice does — and, the part that matters, how a mistake at each step shows up once the cell is on test. **Characterisation** covers fifteen techniques — every one the group's management system lists — each leading with what it CANNOT tell you, and each with a schematic of how it works and an illustrative sketch of what its data look like. Every **troubleshooting** entry shows the symptom beside a normal result, and every **method** page shows what the instrument applies and what comes back. Plots are labelled as sketches, never as data, and state what they are drawn from.
 >
 > **Scan-rate analysis** runs the two numbers most often misused in this field — the b-value and Dunn's capacitive fraction — and shows what a paper never does. On a simulated series with nothing wrong at all, fitting b over 5–50 mV/s gives 0.59 and over 50–500 mV/s gives 0.71: the same electrode, the same data, two defensible ranges. Dunn on that identical series is stable at 67.5% because its two-term model happens to be true — and moves nine points once a peak drifts, with nothing in the output to say which case you are in. It runs on your own CV exports too.
 >
@@ -24,7 +24,7 @@ An interactive platform for supercapacitors, batteries, electrode materials, cha
 >
 > **It is fast, and that is measured rather than asserted.** All seven targets in the architecture's performance budget are met: a first visit is interactive in 0.4 s on a throttled connection, a repeat visit in 0.12 s with no network at all, a view switch in under 20 ms, and a 50,000-row cycler export reaches its first plot in 0.6 s. The shell is 147 KB uncompressed against a 150 KB budget. `tools/perf-audit.mjs` re-checks every row.
 >
-> **Offline now means the whole platform, not just the pages you happened to open.** A few seconds after your first visit the app caches every content file and the chart library, so a phone that has opened EDMGLAB once works completely in a basement lab. `#/health` shows what is really in the cache. **Accessibility was audited across all 207 routes in both themes** and every finding fixed: contrast, focus containment, heading order, control labels, target size, and a type floor no text falls below.
+> **Offline now means the whole platform, not just the pages you happened to open.** A few seconds after your first visit the app caches every content file and the chart library, so a phone that has opened EDMGLAB once works completely in a basement lab. `#/health` shows what is really in the cache. **Accessibility is audited across every route in both themes** and every finding fixed: contrast, focus containment, heading order, control labels, target size, and a type floor no text falls below.
 >
 > **Electrode materials, with no capacity written down anywhere.** 24 materials across lithium, sodium, potassium, magnesium, zinc, lead and nickel — aqueous and non-aqueous. Each record declares a formula unit and an electron count; the app computes `Q = n·F/(3.6·M)` and prints the arithmetic beside the answer, so there is no stored number that can be wrong. Reported capacities, first-cycle efficiencies and cycle life are absent on purpose, because they mean nothing without the conditions they were measured under. A demonstration takes one pair of materials and produces the three different capacities the field quotes interchangeably — the half-cell number, the balanced full-cell number, and the cell-level number — which differ by a factor of seven before a single measurement has been made.
 >
@@ -40,7 +40,7 @@ An interactive platform for supercapacitors, batteries, electrode materials, cha
 >
 > **An optional 4-digit PIN gate, and an admin page that can actually grant access.** Off by default. Turn it on from Menu → Access Control and choose one shared PIN or a PIN per person — the second also keeps each person's progress separate on a shared lab machine. PINs are stored as PBKDF2 hashes, never as numbers. By default an admin generates the configuration and commits it; deploy the small Google Apps Script in `docs/apps-script/` and the admin can instead **add, suspend or remove somebody from the page itself**, live for everyone on their next visit, with an audit log of every change. The admin key lives on Google's servers, never in this repository. **It is a soft gate, not security** — the site is static, so anyone with the URL can still open any data file directly, and the app says so plainly in three places rather than letting anyone believe otherwise.
 >
-> **All scientific content is draft**, marked as such in the interface, and pending review by the research group. **There is now machinery for fixing that.** `node tools/export-review.mjs` writes a Word document per module — every entry with its full text, its id and a tick box — to circulate and mark up. Menu → **Content Review**, open to everyone in the group, records the verdicts against the same 285 entries, with a running count of what is still unchecked and three answers rather than two: *correct as written*, *needs a change*, and *I cannot judge this* — the last being the one that tells you an entry needs a different reviewer. Deploy the review script and several people can work at once and see each other's disagreements; nothing is ever overwritten. When the group signs an entry off, its page stops saying draft and says **checked**, with who and when. **Start with the safety section, with your safety officer**, before anyone treats it as guidance.
+> **The content does not carry review labels.** An earlier version marked every page *draft* and had a Content Review module for recording verdicts; both were removed at the group's request, so the app now neither claims a page was checked nor says it was not. Two things are unchanged, because they are about the science rather than its status: every value still carries its provenance — computed, cited, or yours — and **"Something wrong on this page?"** under every page still opens a correction that already knows which page and which record. The safety section still gives no instructions for damaged, swollen, leaking or shorted cells; that comes from your institution's procedures.
 
 ---
 
@@ -139,10 +139,15 @@ Chart.js and its zoom plugin live in `/vendor/`, not on a CDN. A campus network'
 
 EDMGLAB ships with a **4-digit PIN gate that is off by default**. Turn it on from the admin panel at `#/admin` (also in the sidebar under Support): set a PIN, generate the configuration, and commit it to `data/access.json`. Turn it off again by flipping `"enabled": false` in that file.
 
-Two modes:
+Three modes:
 
 - **One shared PIN** for the whole group.
 - **A PIN per person** — which also namespaces each person's saved progress, calculator history and preferences. On a shared lab PC, two students no longer overwrite each other's quiz progress.
+- **Accounts** — people **ask to join from the sign-in screen**, you get an email with Approve and Decline links you can tap on a phone, and a forgotten PIN resets itself by emailed code. **Signing in is by name**: an email is collected once, at registration, purely so an approval and a reset code have somewhere to go, and a device that has signed in once asks only for four digits afterwards. Needs the Apps Script endpoint deployed; see [`docs/apps-script/ACCOUNTS.md`](docs/apps-script/ACCOUNTS.md).
+
+The third mode is the only one where **the PIN hash is not published**. In the first two, the browser does the checking and therefore has to be given every salt and hash — and a four-digit PIN is 10,000 possibilities, so anyone who downloads that config can recover a PIN with a laptop and some patience. In accounts mode the endpoint keeps the hash, peppered with a key that is not in the Sheet, and the browser is handed only the salt for the one account being tried. The PIN itself never crosses the network in any mode.
+
+Its one cost, stated rather than hidden: **a first sign-in needs a connection.** A remembered device stays signed in offline for its 14 days; a fresh sign-in with no network cannot work, because the only copy of the hash is at the endpoint.
 
 ### Be clear about what it is
 
@@ -151,6 +156,8 @@ Two modes:
 > There is no server here deciding who may receive a file. Anyone who knows the URL can open `data/formulas.json` directly and read it without ever seeing the PIN prompt. The gate stops someone casually opening EDMGLAB on a shared or unattended lab machine, signals that this is an internal tool, and keeps individual progress separate. It protects nothing.
 >
 > **The two-tier rule is unchanged: everything committed to this repository must still be safe to be public.** Turning the gate on is never permission to commit unpublished results, NDA material, personal data or credentials.
+>
+> **Accounts mode does not change this paragraph.** Approving somebody puts them on the list and makes their PIN work; it does not stop anyone else opening a file. What it does change is the *PIN's* exposure, not the *content's* — a real improvement, and a narrow one.
 >
 > If real access control is ever needed, it has to come from a server that can refuse the request — for this project that means serving restricted content from a Google Apps Script Web App behind institutional Google sign-in (`docs/ARCHITECTURE.md` §J), not a PIN in the browser.
 

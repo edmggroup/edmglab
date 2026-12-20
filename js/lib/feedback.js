@@ -3,8 +3,8 @@
  *
  * THE PROBLEM
  *
- * Fifty-five thousand words of draft science need reading by the group, and
- * the people best placed to spot an error — the person who actually runs that
+ * Sixty-five thousand words of science, and the people best placed to spot
+ * an error — the person who actually runs that
  * measurement — are the least likely to open a JSON file on GitHub to fix it.
  * A reader who notices something wrong currently has nowhere to put it, so it
  * stays in their head and the error stays on the page.

@@ -22,6 +22,7 @@
 
 import { esc, pageHead, callout } from '../ui.js';
 import * as data from '../data.js';
+import { figuresSection, ensureFigureCss, wireFigures } from '../lib/figure.js';
 
 export async function render(outlet, ctx) {
   const [bt, ec] = await Promise.all([
@@ -33,6 +34,9 @@ export async function render(outlet, ctx) {
   // Deep link to one entry: #/troubleshooting/high_ir_drop
   if (ctx.params.id) {
     const e = all.find((x) => x.id === `troubleshooting.${ctx.params.id}`);
+    // So the Related links can show names rather than bare ids.
+    await Promise.all(['ec/methods', 'bt/methods', 'characterization'].map((k) => data.load(k).catch(() => null)));
+    ensureFigureCss();
     return renderEntry(outlet, e, ctx.params.id);
   }
 
@@ -127,6 +131,9 @@ function renderEntry(outlet, e, rawId) {
     <a class="btn btn-sm" href="#/troubleshooting" style="margin-bottom:1rem">← All symptoms</a>
     ${pageHead(e.symptom, e.summary || '')}
 
+    ${figuresSection(e.figures, { key: idTail(e.id), title: 'What it looks like',
+      note: 'a sketch of the symptom — the picture alone does not say which cause' })}
+
     <div class="mv-block">
       <div class="mv-head"><h2>Possible causes</h2>
         <span>${(e.causes || []).length} candidates — not a ranked verdict</span></div>
@@ -160,20 +167,20 @@ function renderEntry(outlet, e, rawId) {
     ${e.relatedIds?.length ? `
     <div class="mv-block">
       <div class="mv-head"><h2>Related</h2></div>
-      <div class="cols">${e.relatedIds.map((r) => `<a class="chip" href="${linkFor(r)}">${esc(r)}</a>`).join('')}</div>
-    </div>` : ''}
+      <div class="cols">${e.relatedIds.map((r) => {
+        const rec = data.resolveLoaded(r)?.record;
+        return `<a class="chip" href="${linkFor(r)}">${esc(rec ? (rec.name || rec.title || rec.symptom || r) : r)}</a>`;
+      }).join('')}</div>
+    </div>` : ''}`;
 
-    <div class="callout callout-warn">
-      <strong>Draft content.</strong> Written to be scientifically defensible, but pending review by the
-      research group before it is treated as guidance.
-    </div>`;
-
+  wireFigures(outlet);
   return { destroy() {} };
 }
 
 function linkFor(id) {
   const [ns, ...rest] = String(id).split('.');
   const tail = rest.join('.');
-  const map = { method: '#/method/', troubleshooting: '#/troubleshooting/', formula: '#/formula/', concept: '#/concept/' };
+  const map = { method: '#/method/', troubleshooting: '#/troubleshooting/', formula: '#/formula/', concept: '#/concept/',
+    technique: '#/characterization/' };
   return map[ns] ? map[ns] + tail : '#/';
 }

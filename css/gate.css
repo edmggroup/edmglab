@@ -1,0 +1,176 @@
+/* ============================================================
+   PIN GATE  (js/lib/access-gate.js)
+   A soft gate for shared machines — never styled to imply security.
+
+   WHY THIS IS ITS OWN STYLESHEET AND NOT PART OF style.css
+   The gate ships OFF. For almost every visit these rules styled nothing at
+   all, while style.css is on the boot path of every visit and is the single
+   largest thing on it — and the §I.1 shell budget broke for the fifth time
+   the day the accounts screens were added. js/lib/access-gate.js loads this
+   file, and access-gate.js is itself loaded only once the config says the
+   gate is on, so a group with no gate downloads neither.
+
+   Everything the gate and the account screens share lives here — the register
+   form, the reset form and the sign-in card all use .gate-field, .gate-input
+   and .gate-link. A class used by more than one screen must never be defined
+   inside one screen's markup; that is this project's second most frequent
+   defect, and it has cost six fixes.
+   ============================================================ */
+
+body.gate-open { overflow: hidden; }
+
+.gate {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--sp-4);
+  background: var(--bg);
+  overflow-y: auto;
+}
+.gate-card {
+  width: min(360px, 100%);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: var(--sp-5) var(--sp-4);
+  box-shadow: var(--shadow-2); text-align: center;
+}
+.gate-card.shake { animation: edmg-shake 380ms var(--ease); }
+
+.gate-mark {
+  width: 34px; height: 34px; margin: 0 auto var(--sp-2); border-radius: 9px;
+  background: linear-gradient(140deg, var(--accent) 0%, var(--accent-dim) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-strong) 60%, transparent);
+}
+.gate-title { font-size: var(--fs-lg); margin: 0 0 var(--sp-3); letter-spacing: 0.01em; }
+.gate-sub { color: var(--text-2); font-size: var(--fs-sm); margin: -0.35rem 0 var(--sp-4); }
+
+/* Who this device remembers. Shown instead of a name field, so a returning
+   student's whole sign-in is four digits — the simplest this screen can be
+   while still telling two people on one lab machine apart. */
+.gate-who {
+  display: flex; align-items: baseline; justify-content: center;
+  flex-wrap: wrap; gap: var(--sp-1) var(--sp-3);
+  margin: 0 0 var(--sp-3);
+}
+.gate-who-name { font-size: var(--fs-md); font-weight: 650; color: var(--text); }
+
+/* A label above the PIN row. Left-aligned to line up with the field labels
+   above it; not a <label> element because the row is four inputs, not one. */
+.gate-pin-label { text-align: left; margin: 0 0 var(--sp-1); }
+
+/* The four boxes span the card, so their edges line up with the text inputs
+   above them and with the left-aligned PIN label. Centred and fixed-width,
+   the row floated in the middle of the card while its own label sat at the
+   left margin — and it made the tap targets smaller than they needed to be
+   on the screen where that matters most. */
+.gate-pin {
+  display: flex; gap: var(--sp-2); justify-content: space-between;
+  margin-bottom: var(--sp-3);
+}
+.gate-pin input {
+  flex: 1 1 0; min-width: 0; max-width: 72px; height: 60px; text-align: center;
+  font-family: var(--font-mono); font-size: 1.6rem; font-weight: 600;
+  color: var(--text); background: var(--surface-2);
+  border: 1.5px solid var(--border-strong); border-radius: var(--r-md);
+  caret-color: var(--accent);
+}
+.gate-pin input:focus { outline: none; border-color: var(--accent); background: var(--accent-wash); }
+.gate-pin input:disabled { opacity: 0.5; }
+
+.gate-error { color: var(--danger); font-size: var(--fs-sm); min-height: 1.3em; margin: 0 0 var(--sp-2); font-weight: 550; }
+.gate-hint  { color: var(--text-muted); font-size: var(--fs-xs); margin: 0 0 var(--sp-3); }
+
+/* Left-aligned and one line. Centred, it wrapped to two lines on a phone with
+   the checkbox stranded beside the first of them. The option itself stays:
+   keeping two students on one lab machine apart is what this gate is for. */
+.gate-remember {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--fs-sm); color: var(--text-2); margin-bottom: var(--sp-3); cursor: pointer;
+  text-align: left;
+}
+.gate-remember input { width: 17px; height: 17px; flex: none; }
+
+.gate-submit { width: 100%; }
+
+/* .gate-note is gone: the "soft gate, not security" paragraph was removed from
+   the PIN screen at the group's request, so the rule that styled it had no
+   element left to style. Deleted rather than left behind — an orphaned rule is
+   how a stylesheet starts growing things nobody dares remove. The warning
+   itself still stands on #/admin, in js/lib/access.js and in the architecture;
+   it was only ever in the wrong place on the login screen. */
+
+/* ── Accounts mode: register, sign in by email, reset a PIN ─────────────
+   These live HERE and not in an inline <style> inside account-forms.js. The
+   gate card, the register screen and the reset screen share every one of them,
+   and a class defined inside one module's markup is this project's second most
+   frequent defect — six instances so far, each found only when the second
+   screen using it looked wrong. If a rule is used by more than one screen it
+   belongs in this file.                                                    */
+
+.gate-field { text-align: left; margin-bottom: var(--sp-3); }
+/* Two fields on one line — a PIN and its confirmation are four characters
+   each, and a full-width row for each was half of why the register screen did
+   not fit a phone. */
+.gate-row { display: flex; gap: var(--sp-3); }
+.gate-row > .gate-field { flex: 1 1 0; min-width: 0; }
+.gate-label {
+  display: block; font-size: var(--fs-sm); font-weight: 600;
+  color: var(--text-2); margin-bottom: var(--sp-1);
+}
+.gate-input {
+  width: 100%; box-sizing: border-box;
+  padding: 0.7rem 0.85rem; font-size: var(--fs-base); font-family: inherit;
+  color: var(--text); background: var(--surface-2);
+  border: 1.5px solid var(--border-strong); border-radius: var(--r-md);
+}
+.gate-input:focus { outline: none; border-color: var(--accent); background: var(--accent-wash); }
+.gate-input:disabled { opacity: 0.55; }
+.gate-input.code {
+  font-family: var(--font-mono); font-size: var(--fs-md);
+  letter-spacing: 0.12em; text-transform: uppercase; text-align: center;
+}
+
+.gate-note-sm {
+  font-size: var(--fs-xs); color: var(--text-muted);
+  margin: var(--sp-2) 0 0; text-align: left; line-height: 1.5;
+}
+.gate-ok {
+  font-size: var(--fs-sm); color: var(--chip-ok-fg); font-weight: 550;
+  margin: 0 0 var(--sp-3); text-align: left;
+}
+
+/* The row of secondary ways out of the sign-in screen. Each is a real button
+   with a 24px minimum target — a 13px link is not a tap target on a phone. */
+.gate-links {
+  display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4);
+  justify-content: center; margin-top: var(--sp-3);
+}
+.gate-link {
+  background: none; border: 0; padding: var(--sp-1) 0; min-height: 24px;
+  font: inherit; font-size: var(--fs-sm); color: var(--accent-strong);
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.gate-link:hover { color: var(--text); }
+.gate-link:disabled { opacity: 0.5; cursor: default; }
+
+/* Which of the two steps of a reset the person is on. Stated rather than
+   implied: somebody who has left the screen to find the email needs to know
+   where they came back to. */
+.gate-step {
+  font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted); margin: 0 0 var(--sp-2);
+}
+
+/* A small phone is the case to design for: this is the screen a student opens
+   at a bench, one-handed. Nothing here goes below the 24px target minimum or
+   the type floor — the card gets tighter, not smaller. */
+@media (max-width: 380px) {
+  .gate { padding: var(--sp-3); align-items: flex-start; }
+  .gate-card { padding: var(--sp-4) var(--sp-3); }
+  .gate-pin { gap: var(--sp-2); }
+  .gate-pin input { height: 52px; font-size: 1.4rem; }
+}
+
+@media (max-height: 620px) {
+  .gate { align-items: flex-start; }
+  .gate-mark { display: none; }
+  .gate-pin input { height: 46px; }
+}

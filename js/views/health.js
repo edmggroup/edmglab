@@ -21,7 +21,9 @@
 
 import * as data from '../data.js';
 import { esc, pageHead, callout } from '../ui.js';
-import { compile } from '../lib/expr.js';
+import { compile, computeFormula, sig, CONSTANTS } from '../lib/expr.js';
+import { exampleInputs } from '../lib/formula-view.js';
+import { figureProblems } from '../lib/figure.js';
 import { status, warm, shouldHoldBack } from '../lib/offline.js';
 import { config as feedbackConfig } from '../lib/feedback.js';
 
@@ -135,7 +137,15 @@ export async function render(outlet) {
               }
             }
             for (const v of rec.variables || []) {
-              if (!fn.symbols.includes(v.symbol)) {
+              /* A variable named like a constant (R, F, e…) is shadowed by it
+                 in the "is anything missing?" check: clear the input and the
+                 calculator silently uses the constant — the gas constant as a
+                 ring radius. It surfaced as an unused-variable warning once;
+                 it is an error now, with its real name. */
+              if (v.symbol in CONSTANTS) {
+                issues.push(mk('error', key, rec.id,
+                  `Variable "${v.symbol}" has the name of a built-in constant. An empty input would silently be replaced by the constant — rename the symbol (and give it a "display" form if the usual letter matters).`));
+              } else if (!fn.symbols.includes(v.symbol)) {
                 issues.push(mk('warn', key, rec.id,
                   `Variable "${v.symbol}" is declared but never used by the expression.`));
               }
@@ -147,6 +157,28 @@ export async function render(outlet) {
             if (!rec.result?.units?.length) {
               issues.push(mk('error', key, rec.id,
                 'Computable formula has no result units — the answer would be a bare number.'));
+            }
+            if (rec.example) checkExample(rec, key, issues);
+            else issues.push(mk('warn', key, rec.id,
+              'Computable formula has no worked example — a student meets the calculator with nothing to check it against.'));
+          }
+        }
+      }
+
+      /* Figures are content too. A plot is an illustrative sketch and must say
+         what it is drawn from; a schematic must say what it shows to someone
+         who cannot see it. figureProblems is the same check the renderer
+         runs, so a figure that passes here cannot render as a broken box. */
+      if (rec.figures !== undefined) {
+        if (!Array.isArray(rec.figures)) {
+          issues.push(mk('error', key, rec.id, '"figures" must be an array.'));
+        } else {
+          const seen = new Set();
+          for (const fig of rec.figures) {
+            if (fig?.id && seen.has(fig.id)) issues.push(mk('error', key, rec.id, `Two figures share the id "${fig.id}".`));
+            seen.add(fig?.id);
+            for (const prob of figureProblems(fig)) {
+              issues.push(mk('error', key, rec.id, `Figure "${fig?.id || '?'}": ${prob}.`));
             }
           }
         }
@@ -382,6 +414,8 @@ export async function render(outlet) {
           <li>Every numeric value declares a <code>provenance</code>; literature and datasheet values cite a <code>source</code>.</li>
           <li>Every formula declares a <code>validContext</code> — the configuration it is valid for.</li>
           <li>Every computable formula's <code>expression</code> parses, uses only declared variables, and gives every input and its result a unit.</li>
+          <li>Every worked example is marked illustrative, enters its numbers in declared units, and still computes the value its wording assumes.</li>
+          <li>Every figure has a caption and a text alternative; every plot states what it is drawn from and produces only finite points; every label stays inside its drawing.</li>
           <li>Every troubleshooting entry offers <strong>more than one</strong> possible cause.</li>
           <li>Every characterisation technique states what it <strong>cannot</strong> tell you.</li>
           <li>Every storage mechanism states how to <strong>distinguish it from its neighbours</strong>.</li>
@@ -586,6 +620,49 @@ function checkProvenance(node, key, id, issues, path = '', depth = 0, sourceIds 
 }
 
 const EMPTY_SET = new Set();
+
+/* A worked example is a claim with numbers in it. Its inputs must be declared
+   symbols in declared units, it must say its numbers are illustrative, and
+   the value its wording assumes (`expect`) must still be what the equation
+   gives — otherwise an edit to the expression or a unit factor would leave a
+   paragraph confidently explaining a number the page no longer shows. */
+function checkExample(rec, key, issues) {
+  const ex = rec.example;
+  const vars = new Map((rec.variables || []).map((v) => [v.symbol, v]));
+  if (ex.provenance !== 'illustrative') {
+    issues.push(mk('error', key, rec.id,
+      'Worked example must be marked provenance "illustrative" — its numbers are chosen, not measured.'));
+  }
+  for (const [sym, spec] of Object.entries(ex.inputs || {})) {
+    const v = vars.get(sym);
+    if (!v) {
+      issues.push(mk('error', key, rec.id, `Worked example gives a value for "${sym}", which is not a variable of this formula.`));
+    } else if (!Array.isArray(spec) || typeof spec[0] !== 'number') {
+      issues.push(mk('error', key, rec.id, `Worked example input "${sym}" must be [value, unit].`));
+    } else if (!(v.units || []).some((u) => u.u === spec[1])) {
+      issues.push(mk('error', key, rec.id,
+        `Worked example enters "${sym}" in "${spec[1]}", which is not one of its declared units — the calculator would silently use another.`));
+    }
+  }
+  if (ex.resultUnit && !(rec.result?.units || []).some((u) => u.u === ex.resultUnit)) {
+    issues.push(mk('error', key, rec.id, `Worked example asks for the result in "${ex.resultUnit}", which the result does not declare.`));
+  }
+  const r = computeFormula(rec, exampleInputs(ex));
+  if (!r.ok) {
+    issues.push(mk('error', key, rec.id,
+      `Worked example does not compute: ${r.error || `no value for ${(r.missing || []).join(', ')}`}.`));
+  } else if (!Number.isFinite(r.value)) {
+    issues.push(mk('error', key, rec.id, 'Worked example gives an undefined result.'));
+  } else if (!Array.isArray(ex.expect) || ex.expect.length !== 2) {
+    issues.push(mk('warn', key, rec.id, 'Worked example states no expect range, so nothing notices if its wording stops matching its number.'));
+  } else if (r.value < ex.expect[0] || r.value > ex.expect[1]) {
+    issues.push(mk('error', key, rec.id,
+      `Worked example now gives ${sig(r.value, 4)} ${r.unit}, outside the ${ex.expect[0]}–${ex.expect[1]} its wording assumes. Re-read the text before widening the range.`));
+  }
+  if (!ex.interpretation) {
+    issues.push(mk('warn', key, rec.id, 'Worked example has no interpretation — a number without a reading teaches arithmetic, not science.'));
+  }
+}
 
 function mk(sev, file, id, message) { return { sev, file, id, message }; }
 

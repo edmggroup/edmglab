@@ -24,7 +24,7 @@
  * after a fix has shipped.
  */
 
-const CACHE_VERSION = 'edmglab-v31';
+const CACHE_VERSION = 'edmglab-v36';
 const DATA_CACHE = 'edmglab-data-v1';
 
 /* Paths are RELATIVE so the app works both at a domain root and at a
@@ -37,6 +37,9 @@ const SHELL = [
   './css/style.css',
   './css/responsive.css',
   './css/animations.css',
+  /* Not linked from index.html — access-gate.js injects it when the gate is
+     actually shown. Precached anyway so the gate is never unstyled offline. */
+  './css/gate.css',
   './js/app.js',
   './js/router.js',
   './js/nav.js',
@@ -50,6 +53,16 @@ const SHELL = [
   './js/lib/access-gate.js',
   './js/lib/access-live.js',
   './js/lib/access-remote.js',
+  './js/lib/pin-crypto.js',
+  './js/lib/gs-post.js',
+  /* Accounts mode. These need a connection to DO anything, so caching them
+     looks pointless — it is not. Without them a student who opens the app on
+     the bus gets "could not load that screen"; with them the register form
+     renders and says plainly that it needs a connection, which is a different
+     and much less alarming thing to read. */
+  './js/lib/account-api.js',
+  './js/lib/account-forms.js',
+  './js/views/admin-accounts.js',
   './js/lib/anim-engine.js',
   './js/lib/anim-fullscreen.js',
   './js/lib/anim-components.js',
@@ -58,6 +71,7 @@ const SHELL = [
   './js/lib/charts.js',
   './js/lib/expr.js',
   './js/lib/formula-view.js',
+  './js/lib/figure.js',
   './js/lib/csv-core.js',
   './js/lib/csv.js',
   './js/lib/csv-worker.js',
@@ -72,10 +86,6 @@ const SHELL = [
   './js/views/instruments.js',
   './js/views/materials.js',
   './js/views/pathway.js',
-  './js/views/review.js',
-  './js/lib/review-units.js',
-  './js/lib/review-live.js',
-  './js/lib/finalised.js',
   './js/echem/analysis.js',
   './js/echem/sim/scanrate.js',
   './js/lib/feedback.js',

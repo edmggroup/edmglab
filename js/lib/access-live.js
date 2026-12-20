@@ -28,71 +28,19 @@
 
 import { ITERATIONS, randomSalt, derive } from './access-gate.js';
 import { slugify } from './access.js';
+import { callScript, readScript } from './gs-post.js';
 
-/** Apps Script is slow to wake. This is an admin action with a spinner on it,
- *  not a boot-path fetch, so it can afford to wait properly. */
-const TIMEOUT_MS = 20000;
-
-/**
- * POST an action to the endpoint.
- *
- * `Content-Type: text/plain` is not a mistake and must not be "fixed" to
- * application/json. Apps Script Web Apps do not answer the CORS preflight
- * that application/json triggers, so a JSON content-type fails in the browser
- * while the identical request succeeds from curl. text/plain is a simple
- * request, needs no preflight, and the script parses the body itself. The
- * same reasoning is written out in js/lib/feedback.js — it has cost this
- * project an hour once already.
- */
-async function post(endpoint, payload) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-  let res;
-  try {
-    res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-      redirect: 'follow',
-      signal: ctl.signal
-    });
-  } catch (e) {
-    throw new Error(e.name === 'AbortError'
-      ? 'The script did not answer within 20 seconds. Apps Script is slow on its first call after a while — try once more.'
-      : 'Could not reach the endpoint: ' + e.message);
-  } finally {
-    clearTimeout(timer);
-  }
-
-  if (!res.ok) throw new Error(`The script replied ${res.status}.`);
-  const text = await res.text();
-  let body;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    // A 200 carrying HTML is Apps Script's own error page, and it is the
-    // symptom of exactly one mistake often enough to name it.
-    throw new Error('The script did not return JSON. Check it is deployed with access set to "Anyone".');
-  }
-  if (body.ok !== true) throw new Error(body.error || 'The script reported a failure.');
-  return body;
-}
+/* The request plumbing — the timeout, and the text/plain rule that Apps Script
+   forces on every caller — used to live here as a private `post()`. It moved
+   to js/lib/gs-post.js when account-api.js needed the identical twenty lines,
+   because the copy that gets forgotten is always the one that matters. Read
+   that file before changing anything about how these requests are made. */
+const post = (endpoint, payload) => callScript(endpoint, payload);
 
 /** Read the live list. No key needed — it holds no secrets. */
 export async function fetchConfig(endpoint) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-  try {
-    const res = await fetch(endpoint, { cache: 'no-store', redirect: 'follow', signal: ctl.signal });
-    if (!res.ok) throw new Error(`The script replied ${res.status}.`);
-    const body = await res.json();
-    if (body.ok !== true) throw new Error(body.error || 'The script reported a failure.');
-    return { config: body.config, updated: body.updated || null };
-  } catch (e) {
-    throw new Error(e.name === 'AbortError' ? 'The endpoint did not answer in time.' : e.message);
-  } finally {
-    clearTimeout(timer);
-  }
+  const body = await readScript(endpoint);
+  return { config: body.config, updated: body.updated || null };
 }
 
 /** Derive a PIN into { salt, hash, iterations }. The PIN itself stops here. */

@@ -61,9 +61,14 @@ const CONFIG_URL = new URL('../../data/access.json', import.meta.url).href;
 /** Storage keys, shared with access-gate.js so neither file invents its own. */
 export const CONFIG_KEYS = {
   SESSION_KEY: 'edmglab.access.session',
-  ACTIVE_USER_KEY: 'edmglab.activeUser'
+  ACTIVE_USER_KEY: 'edmglab.activeUser',
+  /* Accounts mode only: email, display name, role and endpoint session token.
+     Never a PIN or a derivation of one. Listed here for the reason above —
+     signOut() below has to clear it, and a key spelled out twice is a key that
+     eventually gets spelled two ways. */
+  ACCOUNT_KEY: 'edmglab.account'
 };
-const { SESSION_KEY, ACTIVE_USER_KEY } = CONFIG_KEYS;
+const { SESSION_KEY, ACTIVE_USER_KEY, ACCOUNT_KEY } = CONFIG_KEYS;
 
 /* ── Config ──────────────────────────────────────────────── */
 
@@ -109,13 +114,17 @@ export async function loadConfig() {
     const live = await fetchLive(endpoint);
     if (live) {
       cacheLive(live);
-      return live.enabled === true ? { ...live, _source: 'endpoint' }
+      /* `_endpoint` travels with the config because in 'accounts' mode the
+         gate has to keep talking to it — to fetch one salt, to check one
+         derivation, to send a reset code. In the older modes the config WAS
+         the answer and the URL was never needed again. */
+      return live.enabled === true ? { ...live, _endpoint: endpoint, _source: 'endpoint' }
                                    : { enabled: false, _reason: 'disabled at the endpoint', _source: 'endpoint' };
     }
     const cached = readCachedLive();
     if (cached) {
       return cached.enabled === true
-        ? { ...cached, _source: 'cache', _reason: 'endpoint unreachable — using the last known list' }
+        ? { ...cached, _endpoint: endpoint, _source: 'cache', _reason: 'endpoint unreachable — using the last known list' }
         : { enabled: false, _reason: 'endpoint unreachable; last known list had the gate off', _source: 'cache' };
     }
     // No live answer and nothing cached: fall through to the committed file,
@@ -142,6 +151,10 @@ export function signOut() {
     sessionStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(ACTIVE_USER_KEY);
+    /* The account record goes too. Locking a shared lab machine and leaving
+       the next person your email address filled in would defeat the one thing
+       this gate is genuinely for. */
+    localStorage.removeItem(ACCOUNT_KEY);
   } catch { /* ignore */ }
   location.reload();
 }

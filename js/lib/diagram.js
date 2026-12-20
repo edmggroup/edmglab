@@ -243,11 +243,7 @@ export function detailHtml(b) {
     return `<p class="dg-empty">Detail for this block has not been authored yet.</p>`;
   }
 
-  const dl = `<dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
-  const draft = b.detail?._draft
-    ? `<div class="callout callout-warn" style="margin-top:1rem"><strong>Draft content.</strong> This text is a placeholder pending review by the research group.</div>`
-    : '';
-  return dl + draft;
+  return `<dl>${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
 
 /** Elbow connector between two blocks, with an arrowhead. */

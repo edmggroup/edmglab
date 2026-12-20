@@ -154,6 +154,24 @@ Anything that plots or computes from a model must carry `simulationBasis` — th
 
 A unit factor is the most common way a calculated result comes out wrong, so they are checked rather than trusted. `mAh/g` is **3600**, not 3.6 — per gram, not per kilogram. That exact mistake shipped once and made specific capacity read 200,000 instead of 200.
 
+**A calculator also needs a worked example** (a warning until it has one; errors once it does):
+
+```json
+"example": {
+  "scenario": "An activated-carbon electrode holding 2.0 mg … the discharge takes 160 s.",
+  "inputs": { "I": [1.0, "mA"], "Δt": [160, "s"], "m": [2.0, "mg"], "ΔV": [0.8, "V"] },
+  "resultUnit": "F/g", "digits": 3, "expect": [99, 101],
+  "interpretation": "{result} at 0.5 A/g — … what the number means, and what it does not …",
+  "pitfall": "The mistake people actually make with this calculation.",
+  "provenance": "illustrative"
+}
+```
+
+- the example stores **only its inputs** — the answer is computed live by the calculator's engine, and appears wherever `{result}` sits in the interpretation, so it cannot drift away from the equation
+- every input uses one of the variable's **declared** units; a third element (`[21.6, "same unit for both", "F/g"]`) is a display unit for ratio inputs
+- `expect` is the range your **wording** assumes. If someone later changes an input or a unit factor and the number leaves that range, the health check and `tools/numericals-test.mjs` fail — re-read the text before widening it
+- `provenance` is always `"illustrative"`, and the page says so: the numbers are chosen to be realistic, not measured. Don't name a real material's value unless it is a textbook constant (graphite's 372 mAh/g) or the example says where it came from
+
 ### Troubleshooting
 
 | Rule | Severity |
@@ -181,6 +199,30 @@ Every method record follows the five layers: instrument / cell / applied signal 
 | `answers`, `sample`, `reportWith` | warning |
 
 Nearly every characterisation mistake in this field is a technique applied outside the question it can answer — BET area presented as electrochemically accessible area, Scherrer size as particle size, a bulk claim from a surface technique. The wrong answer still looks like a result. A technique page without its limits teaches the confidence that causes the mistake.
+
+### Figures
+
+Any record can carry `figures` — technique pages, troubleshooting entries and method pages all do (a method shows what the instrument applies and what comes back). A figure is data, drawn by `js/lib/figure.js`; there is no per-figure code. Two kinds, and they make different claims:
+
+| Kind | What it is | Must have |
+|---|---|---|
+| `schematic` | a drawing of how something works — boxes, arrows, waves, labels in a 360-wide drawing space | `title`, `caption`, `alt` |
+| `plot` | the **shape** a result takes, drawn from stated models (`peaks`, `expr`, `param`, `points`) | the above, plus `assumptions` — and it is always shown under the banner *Illustrative sketch — NOT experimental data* |
+
+```json
+{ "id": "pattern", "kind": "plot", "title": "What a pattern looks like",
+  "caption": "What to look at, and what it does not tell you.",
+  "alt": "A sentence describing the picture for someone who cannot see it.",
+  "x": { "label": "2θ", "unit": "°", "min": 10, "max": 70, "ticks": [10, 30, 50, 70] },
+  "y": { "label": "Intensity", "unit": "a.u." },
+  "series": [ { "label": "Graphitic carbon", "model": "peaks", "peaks": [[26.5, 1.0, 0.35]], "base": 0.03 } ],
+  "annotations": [ { "x": 26.5, "y": 1.03, "text": "(002)", "dx": 16, "dy": 6 } ],
+  "assumptions": ["Peak positions of graphite for Cu Kα; heights and widths chosen for clarity."] }
+```
+
+The rules the health check and `tools/figures-test.mjs` enforce, all errors: every expression parses and uses only its declared `vars`, `let` names, and `x` (or `t`); no variable is named like a built-in constant; path data contains only path commands; every series produces finite points; every label stays inside its drawing; axis titles fit their axes; the smallest label is at least 12 px on a phone. Intensity axes carry no numbers. Mark a position on an axis only when it is a textbook constant (graphite's 26.5°, the G band near 1580 cm⁻¹) — everything else on a sketch is a shape, not a value.
+
+A troubleshooting figure shows what the **symptom** looks like beside a normal result. Its caption must say that the picture narrows the list of causes and does not choose between them.
 
 ### Storage mechanisms
 
@@ -276,9 +318,10 @@ The hardest shape, so here is a complete real one, trimmed. Open `data/formulas.
 
 Reading it back:
 
-- **`expression`** is what the calculator evaluates. It is parsed by a small expression reader in `js/lib/expr.js` — **not** by `eval` — precisely because these live in a file you are invited to edit through GitHub's web editor. Supported operators are `+ - * / ^` and brackets; the functions are `sqrt`, `abs`, `ln`, `log10`, `log` (which means base 10 here, deliberately), `exp`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `min`, `max`, `pow`; the named constants are `F` (96485.332 C/mol), `R` (8.314462618 J/mol·K), `PI` and `e`. Unicode symbols like `Δt` are fine. The list is deliberately fixed — anything not on it is a parse error rather than a silent zero.
+- **`expression`** is what the calculator evaluates. It is parsed by a small expression reader in `js/lib/expr.js` — **not** by `eval` — precisely because these live in a file you are invited to edit through GitHub's web editor. Supported operators are `+ - * / ^` and brackets; the functions are `sqrt`, `abs`, `ln`, `log10`, `log` (which means base 10 here, deliberately), `exp`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `min`, `max`, `pow`, and `step` (0 below zero, ½ at zero, 1 above — for switching a term on in a figure); the named constants are `F` (96485.332 C/mol), `R` (8.314462618 J/mol·K), `PI`, `e`, `NA` (Avogadro), `hP` (Planck) and `c0` (speed of light) — multi-letter on purpose, so they never shadow a variable. Unicode symbols like `Δt` are fine. The list is deliberately fixed — anything not on it is a parse error rather than a silent zero.
 - **`units[].f`** is the factor that converts that unit to the variable's `siUnit`. `mg → kg` is `1e-6`. Get this wrong and the calculator is confidently wrong; the health check verifies the expression, not your arithmetic, so check the factors by hand.
 - **`default`** pre-fills the calculator so the page is never a row of empty boxes.
+- **`display`** (optional) is how a symbol is written on screen when the parser name has to differ: 2θ cannot start an identifier, so the Bragg record names it `two_θ` and shows `2θ`.
 - **`note`** on a variable appears next to that input. Use it for the thing people get wrong — which mass, which window, which convention.
 - **`id`** is `type.snake_case_name`, unique platform-wide. Everything cross-links through these strings, so **renaming an id breaks every reference to it**. Choose carefully; the health check will tell you immediately if something now points at nothing.
 
@@ -338,8 +381,8 @@ If in doubt, copy an existing entry and edit it rather than writing one from scr
 
 ---
 
-## Everything on this site is draft
+## What the health check can and cannot tell you
 
-Every page carries a draft banner, and it stays until the group has reviewed the content. If you are reviewing rather than writing: the health check verifies structure, not truth. Nothing in it can tell you a definition is wrong, only that it is shaped correctly. That part is yours.
+The health check verifies structure, not truth. Nothing in it can tell you a definition is wrong, only that it is shaped correctly — that every value has a provenance, every formula states where it is valid, every troubleshooting entry offers more than one cause. Checking the science is a person's job.
 
-The **safety section** (`data/battery-tester/safety.json`) should be reviewed with your safety officer before anyone treats it as guidance.
+The **safety section** (`data/battery-tester/safety.json`) deliberately gives no handling instructions for damaged, swollen, leaking or shorted cells. Keep it that way: those come from your institution's written procedure and from training.

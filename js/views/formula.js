@@ -21,7 +21,8 @@ export async function render(outlet, ctx) {
     data.load('ec/methods').catch(() => null),
     data.load('concepts').catch(() => null),
     data.load('bt/troubleshooting').catch(() => null),
-    data.load('ec/troubleshooting').catch(() => null)
+    data.load('ec/troubleshooting').catch(() => null),
+    data.load('characterization').catch(() => null)
   ]);
 
   const f = formulas.find((x) => x.id === id);

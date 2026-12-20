@@ -72,10 +72,7 @@ export function render(outlet) {
       ? callout(`<strong>${pending.length} module${pending.length === 1 ? '' : 's'} still to build.</strong>
           Anything marked <span class="nav-phase" style="position:static">P<em>n</em></span> in the sidebar
           says which roadmap phase builds it.`, 'info')
-      : callout(`<strong>Every module is built, and none of the content has been reviewed.</strong>
-          The platform says so under every page and will keep saying so until somebody who knows the field
-          says otherwise. <a href="#/review">Content Review</a> is where that gets recorded — start with the
-          safety section, with your safety officer.`, 'warn')}
+      : ''}
 
     ${section('The research pathway',
       `<div class="pathway">${stages}</div>
@@ -173,14 +170,14 @@ const DESCRIPTIONS = {
 
   materials: '24 electrode materials across Li, Na, K, Mg, Zn, Pb and Ni. No capacity is stored — each is computed from stoichiometry with the arithmetic shown.',
   preparation: 'Formulation to punched electrode, with the decisions at each step that change a result.',
-  characterization: 'Eleven techniques, each stating what it cannot tell you as clearly as what it can.',
+  characterization: 'Every technique the group system lists, each stating what it cannot tell you as clearly as what it can.',
   'battery-tester': 'Cell formats, the step language a cycler actually speaks, and a protocol builder.',
   workstation: 'Potentiostat and galvanostat, the three-electrode cell, and the methods that run on it.',
   protocols: 'Assemble a schedule from step structures — formation, rate ladder, long-term cycling.',
   instruments: 'Your own machines. Ships empty: specifications come from your manuals, quirks from your benches.',
   'which-instrument': 'A decision tree from the question you have to the method that answers it.',
 
-  formulas: '28 equations, each stating the cell configuration it is valid in.',
+  formulas: 'Every equation states the configuration it is valid in, and comes with a worked example and a calculator.',
   calculators: 'Input, equation, substitution, result, interpretation — the working shown at every step.',
   import: 'Drag in a cycler or workstation CSV and get plots and calculations. The file never leaves this tab.',
   analysis: 'b-value and Dunn deconvolution, on a simulated series whose answer is known in advance and on your own voltammograms.',
@@ -188,7 +185,6 @@ const DESCRIPTIONS = {
 
   demo: 'Proves the shared animation engine, diagram engine, simulation labelling and chart layer.',
   health: 'Validates every data file: schemas, cross-references, provenance and troubleshooting rules.',
-  review: 'Record a verdict on any of the 285 draft entries. Open to everyone in the group.',
   admin: 'Optional 4-digit PIN gate for shared lab machines. Off by default — and a soft gate, not security.',
   suggest: 'Report something wrong on any page; it already knows which page and which record.'
 };
@@ -219,15 +215,7 @@ async function fillTodo(el) {
     } catch { return null; }
   };
 
-  const [review, instruments] = await Promise.all([read('review.json'), read('instruments.json')]);
-
-  const signedOff = (review?.finalised || []).length;
-  rows.push(todoRow(
-    signedOff ? `Review the rest of the content` : 'Review the content',
-    signedOff
-      ? `${signedOff} entr${signedOff === 1 ? 'y is' : 'ies are'} signed off. Everything else is still draft.`
-      : 'None of the 285 entries has been checked by anyone in the group. Start with the safety section.',
-    '#/review'));
+  const instruments = await read('instruments.json');
 
   const machine = (instruments?.items || [])[0];
   const specsFilled = Object.values(machine?.specs || {})
@@ -240,5 +228,8 @@ async function fillTodo(el) {
   }
 
   el.insertAdjacentHTML('beforeend', rows.join(''));
+  /* Nothing left to do is a state, not an error: hide the heading rather
+     than show a section with nothing under it. */
+  if (!el.children.length) el.closest('section')?.setAttribute('hidden', '');
 }
 

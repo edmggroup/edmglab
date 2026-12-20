@@ -24,6 +24,7 @@
 import { esc, pageHead, callout, notAuthored } from '../ui.js';
 import * as data from '../data.js';
 import { renderTree } from '../lib/decision-tree.js';
+import { figuresSection, ensureFigureCss, wireFigures } from '../lib/figure.js';
 
 export async function render(outlet, ctx) {
   const payload = await data.load('characterization');
@@ -52,7 +53,11 @@ export async function render(outlet, ctx) {
   let tree = null;
 
   if (wanted) {
+    // The formula library names the "Calculate with it" links.
+    await data.load('formulas').catch(() => null);
+    ensureFigureCss();
     host.innerHTML = detailHtml(wanted, families);
+    wireFigures(host);
     return { destroy() {} };
   }
 
@@ -61,6 +66,12 @@ export async function render(outlet, ctx) {
       No technique here answers a question on its own: each measures one thing, about one part of a
       sample, under one set of conditions — and the sentence you eventually write is usually a claim
       about the material as a whole.`, 'warn')}
+
+    <section class="section" id="ch-rgms" hidden>
+      <div class="section-head"><h2>Booked it in the group system?</h2>
+        <span class="section-note">every technique it lists, and where it is explained here</span></div>
+      <div class="ch-rgms" id="ch-rgms-list"></div>
+    </section>
 
     <section class="section">
       <div class="section-head"><h2>Which technique answers my question?</h2>
@@ -80,12 +91,47 @@ export async function render(outlet, ctx) {
 
     ${payload.closing ? callout(esc(payload.closing), 'info') : ''}`;
 
+  fillRgms(host, items);
+
   const treeData = await data.load('shared/characterization-tree');
   const treeHost = host.querySelector('#ch-tree');
   if (treeData && treeData.root) tree = renderTree(treeHost, treeData);
   else treeHost.innerHTML = notAuthored('The technique-selection guide');
 
   return { destroy() { tree?.destroy?.(); } };
+}
+
+/**
+ * The techniques the group's Research Group Management System offers, each
+ * linked to its page here — so the list a student picks from when logging a
+ * run there, and the explanations here, are one list and not two. Mapping and
+ * its source are in data/shared/rgms-techniques.json; the coverage test fails
+ * if any entry points at nothing.
+ */
+async function fillRgms(host, techniques) {
+  const map = await data.load('shared/rgms-techniques').catch(() => null);
+  // `techniques`, not `items`: these are list entries, not records with ids,
+  // and the health check treats every `items` array as records.
+  if (!map?.techniques?.length) return;
+  const methods = [
+    ...(await data.items('ec/methods').catch(() => [])),
+    ...(await data.items('bt/methods').catch(() => []))
+  ];
+  const byId = new Map([...techniques, ...methods].map((r) => [r.id, r]));
+  const href = (id) => id.startsWith('technique.') ? `#/characterization/${idTail(id)}` : `#/method/${idTail(id)}`;
+  const nameOf = (r) => r.abbrev || r.name;
+  const rows = map.techniques.filter((it) => !it.other).map((it) => {
+    const recs = it.ids.map((id) => byId.get(id)).filter(Boolean);
+    if (!recs.length) return '';
+    return `<div class="ch-rgms-row">
+      <span class="ch-rgms-label">${esc(it.label)}</span>
+      <span class="ch-rgms-links">${recs.map((r) =>
+        `<a href="${href(r.id)}">${esc(nameOf(r))}</a>`).join('<span aria-hidden="true"> · </span>')}</span>
+    </div>`;
+  }).join('');
+  const sec = host.querySelector('#ch-rgms');
+  host.querySelector('#ch-rgms-list').innerHTML = rows;
+  if (sec && rows) sec.hidden = false;
 }
 
 function card(t) {
@@ -127,6 +173,9 @@ function detailHtml(t, families) {
         <span class="cbv">${t.cannotTell?.length || 0} stated limit${t.cannotTell?.length === 1 ? '' : 's'} — read them below</span></div>
     </div>
 
+    ${figuresSection(t.figures, { key: idTail(t.id), title: 'How it works, and what the data look like',
+      note: 'schematics and illustrative sketches — not measurements' })}
+
     <div class="ch-two">
       <div class="panel"><div class="panel-head">What it can answer</div>
         <div class="panel-body"><ul class="lim-list">
@@ -163,23 +212,35 @@ function detailHtml(t, families) {
         ${t.misread.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
     </div>` : ''}
 
+    ${(t.equationIds || []).length ? `<section class="section">
+      <div class="section-head"><h2>Calculate with it</h2>
+        <span class="section-note">each formula has a worked example and a calculator</span></div>
+      <div class="cols">${t.equationIds.map((id) =>
+        `<a class="chip" href="#/formula/${esc(idTail(id))}">${esc(data.resolveLoaded(id)?.record?.name || idTail(id))}</a>`).join('')}</div>
+    </section>` : ''}
+
     ${(t.relatedIds || []).length ? `<section class="section">
       <div class="section-head"><h2>Pairs well with</h2>
         <span class="section-note">no technique answers a question alone</span></div>
-      <div class="cols">${t.relatedIds.map((id) =>
-        `<a class="chip" href="#/characterization/${esc(idTail(id))}">${esc(id.split('.').slice(1).join('.'))}</a>`).join('')}</div>
-    </section>` : ''}
-
-    <div class="callout callout-warn" style="margin-top:1.5rem">
-      <strong>Draft content.</strong> Written to be scientifically defensible, but pending review by the
-      research group before it is treated as teaching material.
-    </div>`;
+      <div class="cols">${t.relatedIds.map((id) => {
+        const r = data.resolveLoaded(id)?.record;
+        return `<a class="chip" href="#/characterization/${esc(idTail(id))}">${esc(r ? (r.abbrev || r.name) : idTail(id))}</a>`;
+      }).join('')}</div>
+    </section>` : ''}`;
 }
 
 export function idTail(id) { return String(id).split('.').slice(1).join('.'); }
 
 const CSS = `
   .ch-grid { display:grid; gap:.75rem; grid-template-columns:1fr; }
+  .ch-rgms { display:grid; gap:0; grid-template-columns:1fr; border:1px solid var(--border);
+             border-radius:var(--r-md); background:var(--surface); }
+  @media (min-width:840px){ .ch-rgms { grid-template-columns:1fr 1fr; } }
+  .ch-rgms-row { display:grid; grid-template-columns:minmax(6.5rem, 38%) 1fr; align-items:start;
+                 gap:.25rem .75rem; padding:.55rem .85rem; border-bottom:1px solid var(--border); min-width:0; }
+  .ch-rgms-label { font-weight:600; font-size:var(--fs-sm); }
+  .ch-rgms-links { font-size:var(--fs-sm); min-width:0; }
+  .ch-rgms-links a { display:inline-block; min-height:24px; padding:2px 0; }
   @media (min-width:840px){ .ch-grid { grid-template-columns:1fr 1fr; } }
   .ch-card { display:block; border:1px solid var(--border); border-radius:var(--r-md);
     background:var(--surface); padding:.85rem 1rem; color:inherit;

@@ -23,7 +23,7 @@ export async function render(outlet, ctx) {
 
   outlet.innerHTML = `
     ${pageHead('Suggest a correction',
-      'All the science on this platform is draft. If something here is wrong, this is where to say so.')}
+      'If something on this platform is wrong, unclear or out of date, this is where to say so.')}
     <div id="sg-dest"></div>
     <form id="sg-form" class="sg-form" novalidate>
       <div class="panel"><div class="panel-body sg-body">

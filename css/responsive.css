@@ -23,6 +23,13 @@
   .brand-text { display: none; }
   .app-header { padding: 0 var(--sp-2); }
   .mode-btn   { padding: var(--sp-1) var(--sp-2); }
+
+  /* The hamburger opens the sidebar drawer — but on a phone the sidebar is
+     display:none (the bottom nav's Menu does that job), so tapping it only
+     laid the dark scrim over the page, with nothing in it, and trapped focus
+     there. Hiding it also brings the header under 320 px, the width WCAG's
+     reflow rule names; it was 345 px, and every page scrolled sideways. */
+  .nav-toggle { display: none; }
 }
 
 /* ── Tablet ──────────────────────────────────────────────── */
